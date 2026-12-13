@@ -268,31 +268,32 @@ input[type=text],input[type=number],input[type=date],select,textarea{border:1px 
 .gopt.on i{opacity:1}
 .notebtn{font-size:15px}
 #gmenu{scrollbar-width:none}#gmenu::-webkit-scrollbar{display:none}
-/* ===== weight: base + plates ===== */
+/* ===== weight: drawn equipment ===== */
 .wbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;min-width:0;min-height:44px;border:0;background:transparent;color:var(--text);cursor:pointer;padding:2px 0;font:inherit;line-height:1.05}
 .wbtn small{font-size:10.5px;color:var(--muted);white-space:nowrap}
 .wbtn b{font-size:20px;font-weight:600}
-.wtot{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin-bottom:14px}
-.wtot span{display:flex;flex-direction:column;align-items:center;font-size:22px;font-weight:600}
-.wtot span.big{font-size:34px;color:var(--accent)}
-.wtot small{font-size:11px;font-weight:400;color:var(--muted)}
-.wtot i{font-style:normal;font-size:20px;color:var(--muted);padding-bottom:4px}
-.barviz{display:flex;align-items:center;justify-content:center;gap:2px;min-height:86px;margin:4px 0 8px;overflow:hidden}
-.barviz .bsl{height:8px;flex:1;max-width:40px;background:linear-gradient(#cfd3dc,#8b909c);border-radius:3px}
-.barviz .bcore{width:26px;height:12px;background:linear-gradient(#9aa0ad,#5a606d);border-radius:3px;margin:0 3px}
-.barviz .pl{display:flex;align-items:center;justify-content:center;width:17px;border-radius:4px;font-size:10px;font-style:normal;font-weight:700;writing-mode:vertical-rl;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
-.pbtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(58px,1fr));gap:8px}
-.pbtn{display:flex;flex-direction:column;align-items:center;gap:1px;border:0;border-radius:50px;padding:9px 4px;cursor:pointer;background:var(--fill);color:var(--text);border:2px solid var(--c);font:inherit}
-.pbtn b{font-size:17px}
-.pbtn small{font-size:11px;color:var(--muted)}
-.pinstack{display:flex;flex-direction:column;gap:3px;max-width:260px;margin:0 auto}
-.pin{display:flex;align-items:center;justify-content:space-between;border:0;border-radius:8px;min-height:30px;padding:0 12px;background:var(--fill);color:var(--muted);cursor:pointer;font:inherit}
-.pin em{font-style:normal;font-size:13px}
-.pin.on{background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,0) 60%),var(--accent);color:var(--onacc)}
-.pin.top{outline:3px solid var(--accent);outline-offset:2px;font-weight:700}
-.rack{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
-.rack button{min-width:48px;min-height:44px;border:0;border-radius:14px;background:var(--fill);color:var(--text);font:inherit;font-size:16px;cursor:pointer}
-.rack button.on{background:var(--accent);color:var(--onacc);font-weight:700}
+.viz{margin:8px 0;padding:7px 8px 6px;border-radius:16px;background:var(--fill);border:1px solid var(--gb)}
+.vzhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 2px}
+.vzinfo{display:flex;flex-direction:column;min-width:0;font-size:12px;color:var(--muted);line-height:1.35}
+.vzinfo .vzf{color:var(--text);font-weight:600;font-size:13px}
+.vztot{font-size:28px;line-height:1;font-weight:700;color:var(--accent);white-space:nowrap}
+.vztot small{font-size:12px;font-weight:500;color:var(--muted);margin-left:3px}
+.vzsvg{display:block;width:100%;max-width:400px;margin:0 auto;overflow:visible}
+.vzsvg .vzp{cursor:pointer}
+.vzsvg [fill="url(#vzD)"]{stroke:#7a8090;stroke-width:.8}
+.vzsvg text{pointer-events:none;user-select:none}
+.disks{display:flex;align-items:center;justify-content:center;gap:2px;margin-top:2px}
+.disk,.vzx{border:0;background:none;padding:0;cursor:pointer;line-height:0;flex:1;max-width:44px;min-width:0;height:40px;display:flex;align-items:center;justify-content:center}
+.disk svg{max-width:100%;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
+.disk:active svg{transform:scale(.9)}
+.vzx{font-size:20px;line-height:1;color:var(--accent)}
+.vzhint{text-align:center;font-size:11px;color:var(--muted);margin:2px 8px 0}
+.rack{position:relative;display:flex;gap:6px;overflow-x:auto;padding:2px 2px 0;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.rack::-webkit-scrollbar{display:none}
+.rack button{flex:none;min-width:44px;min-height:36px;border:0;border-radius:11px;background:var(--glass2);color:var(--text);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.rack button.on{background:var(--accent);color:var(--onacc)}
+.srow .stp button{width:26px}
+.srow .stp input{font-size:18px}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -992,6 +993,7 @@ function exCard(ex,w,D,opt){opt=opt||{};const e=exById(ex.exId,D);if(!e)return''
   if(prev.length)h+=`<div class="muted small" style="margin-top:4px">Прошлый раз: ${fmtSets(prev)}${e.timed?'':' '+unitL()}</div>`;
   if(opt.focus&&e.timed&&act&&own()){const R=UI.run&&UI.run.wid===w.id&&UI.run.xid===ex.uid?UI.run:null;const nxt=ex.sets.findIndex(s=>!s.done&&!s.warm);
     h+=`<div class="runbox">${R?`<div class="runlab">${R.phase==='ready'?'Приготовьтесь':'Подход '+(R.i+1)+' из '+ex.sets.length}</div><div class="runbig" id="runBig">${R.phase==='ready'?(['Реди','Стеди','Го!'][Math.max(0,R.step)]||'Реди'):fmtT(Math.ceil(runLeft(R)/1000)*1000)}</div><button class="btn danger" data-a="runStop">Стоп</button>`:nxt>=0?`<div class="runlab">Подход ${nxt+1} · ${ex.sets[nxt].t||30} с</div><button class="btn primary" data-a="runStart" data-id="${w.id}" data-x="${ex.uid}">Старт с отсчётом</button>`:''}</div>`;}
+  if(opt.focus&&!w.tpl)h+=vizCard(e,ex,w);
   h+=`<div class="setsh"><span>№</span>${e.timed?'<span style="grid-column:span 2">время, сек</span>':`<span>${e.bw?'доп. вес, '+unitL():'вес, '+unitL()}</span><span>повторы</span>`}<span></span><span></span></div>`;
   {const pend=ex.sets.filter(s=>!s.done&&!s.warm);if(edit&&!e.timed&&pend.length>=2){const b0=pend[0];const kk=`${w.id}|${ex.uid}`;
     h+=`<div class="srow bulk"><span class="sn" style="display:flex;align-items:center;justify-content:center;font-size:12px;cursor:default">Все</span><div class="stp"><button data-a="bulk" data-k="${kk}" data-f="w" data-d="-1" aria-label="меньше">−</button><input type="number" inputmode="decimal" step="any" value="${toD(b0.w||0)}" data-c="bulkv" data-k="${kk}" data-f="w" aria-label="вес для всех подходов"><button data-a="bulk" data-k="${kk}" data-f="w" data-d="1" aria-label="больше">+</button></div><div class="stp"><button data-a="bulk" data-k="${kk}" data-f="r" data-d="-1" aria-label="меньше">−</button><input type="number" inputmode="numeric" value="${b0.r||0}" data-c="bulkv" data-k="${kk}" data-f="r" aria-label="повторы для всех подходов"><button data-a="bulk" data-k="${kk}" data-f="r" data-d="1" aria-label="больше">+</button></div><span class="muted small" style="grid-column:span 2">всем подходам</span></div>`;}}  ex.sets.forEach((s,i)=>{const k=`${w.id}|${ex.uid}|${i}`;
@@ -1430,7 +1432,7 @@ const femBadge=e=>{const f=femOf(e);return f?`<span class="femb" title="${esc(f[
 const GCHEV='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>';
 function selText(s){const o=s.options[s.selectedIndex];return o?o.textContent:'';}
 function enhanceSelects(){document.querySelectorAll('select:not([data-gs])').forEach(s=>{s.dataset.gs='1';s.classList.add('gnat');const b=document.createElement('button');b.type='button';b.className='gsel';b.setAttribute('aria-haspopup','listbox');b.disabled=s.disabled;b.innerHTML='<span class="gtx"></span>'+GCHEV;b.firstChild.textContent=selText(s);b._sel=s;s.after(b);});}
-function postPaint(){enhanceSelects();if(UI.noteFocus){const t=document.querySelector('textarea[data-af]');if(t)t.focus();UI.noteFocus=null;}}
+function postPaint(){enhanceSelects();document.querySelectorAll('.rack').forEach(r=>{const o=r.querySelector('.on');if(o)r.scrollLeft=o.offsetLeft-r.clientWidth/2+o.offsetWidth/2;});if(UI.noteFocus){const t=document.querySelector('textarea[data-af]');if(t)t.focus();UI.noteFocus=null;}}
 function closeGMenu(){['gmenu','gov'].forEach(id=>{const m=document.getElementById(id);if(m)m.remove();});}
 function openGMenu(b){closeGMenu();const s=b._sel;if(!s||!document.contains(s)||s.disabled)return;
   const ov=document.createElement('div');ov.id='gov';ov.addEventListener('click',closeGMenu);
@@ -1447,48 +1449,74 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeGMenu();});
 document.addEventListener('change',e=>{const s=e.target;if(s&&s.tagName==='SELECT'){const b=s.nextElementSibling;if(b&&b.classList.contains('gsel'))b.firstChild.textContent=selText(s);}});
 ACT.noteT=p=>{UI.noteOpen=UI.noteOpen||{};UI.noteOpen[p.x]=!UI.noteOpen[p.x];if(UI.noteOpen[p.x])UI.noteFocus=p.x;paint();};
-/* ---- вес: снаряд + добавка, блины, плашки, гантели ---- */
+/* ---- вес: нарисованный снаряд (гриф и блины, стопка плашек, гантели) ---- */
 const r2=x=>Math.round(x*100)/100;
 const fmtN=x=>String(+(+x).toFixed(1));
 const WMODE=()=>S.profile.wmode==='calc'?'calc':'split';
 function wBase(e){const P=S.profile;const o=P.bases&&P.bases[e.name];if(o!=null&&o!=='')return +o;if(eqClass(e)!=='bar')return 0;const df=STEPDEF(),q=e.eq||[],b0=(P.steps&&P.steps.barW)||df.barW;return q.includes('bar')?b0:q.includes('ez')?Math.round(b0/2):q.includes('trapbar')?Math.round(b0*1.25):0;}
-const wSplit=e=>{if(WMODE()!=='split')return false;const c=eqClass(e);return c==='bar'||c==='mach'||c==='db'||c==='kb';};
+const PLM=['legpress','hack','tbar','mglute','sled'];
+function vizType(e){const q=e.eq||[],h=x=>q.includes(x);if(h('db'))return'db';if(h('kb'))return'kb';if(h('smith'))return'smith';if(h('trapbar'))return'trap';if(h('ez'))return'ez';if(h('bar'))return'bar';if(q.some(x=>PLM.includes(x)))return'plates';return q.some(x=>MACH.has(x))?'stack':null;}
+const wSplit=e=>WMODE()==='split'&&!!vizType(e);
 const PLATES=()=>isLb()?[45,35,25,10,5,2.5]:[25,20,15,10,5,2.5,1.25];
-const PLCOL={25:'#d6403a',20:'#2f6fdc',15:'#e8b923',10:'#2e9e55',5:'#e6e8ee',2.5:'#3a3d46',1.25:'#aeb3bf',45:'#2f6fdc',35:'#e8b923'};
-const PLH=p=>{const L=PLATES();const i=L.indexOf(p);return Math.round(34+(L.length-1-i)*(46/Math.max(1,L.length-1)));};
+const PLCOL={25:'#d6403a',20:'#2f6fdc',15:'#e8b923',10:'#2e9e55',5:'#dfe2e9',2.5:'#3a3d46',1.25:'#aeb3bf',45:'#2f6fdc',35:'#e8b923'};
+const plInk=p=>[5,15,1.25,35].includes(p)?'#1d1f26':'#fff';
+const PLH=p=>{const L=PLATES(),H=[140,126,112,94,74,60,48];return H[L.indexOf(p)+(L.length<7?1:0)]||60;};
 function plateSplit(side){const out=[];let r=r2(Math.max(0,side));PLATES().forEach(p=>{while(r>=p-1e-6){out.push(p);r=r2(r-p);}});return{out,rest:r};}
-function wBtn(e,s,k){const tot=toD(s.w||0),b=wBase(e),c=eqClass(e);let sub;
-  if(c==='db')sub='гантель';else if(c==='kb')sub='гиря';
+const DEFS='<defs><linearGradient id="vzM" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f5f8"/><stop offset=".45" stop-color="#b9bec9"/><stop offset="1" stop-color="#6b707d"/></linearGradient><linearGradient id="vzS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient><linearGradient id="vzD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b5f6b"/><stop offset=".5" stop-color="#33363f"/><stop offset="1" stop-color="#1b1d23"/></linearGradient></defs>';
+const rc=(x,y,w,h,r,f,ex)=>`<rect x="${r2(x)}" y="${r2(y)}" width="${r2(w)}" height="${r2(h)}" rx="${r}" fill="${f}"${ex||''}/>`;
+function barSVG(t,out,k){const cy=50;let s=DEFS;
+  s+=rc(16,cy-4,118,8,3,'url(#vzM)')+rc(226,cy-4,118,8,3,'url(#vzM)');
+  if(t==='ez')s+=`<polyline points="134,50 148,50 160,42 172,57 180,50 188,57 200,42 212,50 226,50" fill="none" stroke="url(#vzM)" stroke-width="5.5" stroke-linejoin="round"/>`;
+  else if(t==='trap')s+=`<path d="M134 50 154 22H206L226 50 206 78H154Z" fill="none" stroke="#565b68" stroke-width="6" stroke-linejoin="round"/>`+rc(151,37,6,26,3,'#ff6b35')+rc(203,37,6,26,3,'#ff6b35');
+  else{s+=rc(134,cy-3,92,6,2,'url(#vzM)');for(let x=148;x<214;x+=4)s+=rc(x,cy-3,1.3,6,0,'#00000030');}
+  s+=rc(130,cy-10,7,20,2,'url(#vzD)')+rc(223,cy-10,7,20,2,'url(#vzD)');
+  const n=out.length,w=n?Math.min(17,112/n-1.5):0;
+  out.forEach((p,i)=>{const h=PLH(p)*.68,d=i*(w+1.5);[130-d-w,230+d].forEach(x=>{s+=`<g data-a="wrm" data-k="${k}" data-p="${p}" class="vzp">`+rc(x,cy-h/2,w,h,Math.min(4,w/3),PLCOL[p]||'#888')+rc(x,cy-h/2,w,h,Math.min(4,w/3),'url(#vzS)')+(w>=9?`<text x="${r2(x+w/2)}" y="${cy}" transform="rotate(-90 ${r2(x+w/2)} ${cy})" text-anchor="middle" dominant-baseline="central" font-size="${Math.min(10,w-1)}" font-weight="700" fill="${plInk(p)}">${p}</text>`:'')+'</g>';});});
+  return`<svg class="vzsvg" viewBox="0 0 360 100" role="img" aria-label="гриф с блинами">${s}</svg>`;}
+function stackSVG(b,add,k){const st=stepOf('mach'),cnt=Math.round(add/st),N=Math.min(30,Math.max(16,cnt+3)),w=352/N;let s=DEFS;
+  for(let i=1;i<=N;i++){const x=4+(i-1)*w,on=i<=cnt,cx=r2(x+w/2);s+=`<g data-a="wpin" data-k="${k}" data-n="${i}" class="vzp">`+rc(x,0,w,66,0,'transparent')+rc(x+.8,3,w-1.6,46,3,on?'#ff6b35':'url(#vzD)')+(on?rc(x+.8,3,w-1.6,46,3,'url(#vzS)'):'')+`<text x="${cx}" y="26" transform="rotate(-90 ${cx} 26)" text-anchor="middle" dominant-baseline="central" font-size="${w>15?11:9}" font-weight="700" fill="#fff">${fmtN(r2(b+i*st))}</text></g>`;}
+  if(cnt>0&&cnt<=N){const x=r2(4+(cnt-.5)*w);s+=rc(x-1.5,49,3,8,1,'url(#vzM)')+`<circle cx="${x}" cy="59" r="6" fill="#ff6b35" stroke="#fff" stroke-width="1.8"/>`;}
+  return`<svg class="vzsvg" viewBox="0 0 360 66" role="img" aria-label="стопка плашек">${s}</svg>`;}
+function dbShape(cx,cy,sz,label){const hw=sz*.5,hh=sz,g=30;const head=x=>rc(x,cy-hh/2,hw,hh,hw*.26,'url(#vzD)')+rc(x+hw*.14,cy-hh/2,hw*.09,hh,0,'#ffffff1f')+rc(x+hw*.76,cy-hh/2,hw*.09,hh,0,'#00000050');
+  return rc(cx-g/2-2,cy-5,g+4,10,2,'url(#vzM)')+head(cx-g/2-hw)+head(cx+g/2)+[cx-g/2-hw/2,cx+g/2+hw/2].map(x=>`<text x="${r2(x)}" y="${cy}" text-anchor="middle" dominant-baseline="central" font-size="${r2(Math.min(13,hw*.55))}" font-weight="800" fill="#fff">${label}</text>`).join('');}
+function dbSVG(tot){const kg=isLb()?tot/LB:tot,sz=30+Math.min(34,Math.sqrt(Math.max(0,kg))*6);return`<svg class="vzsvg" viewBox="0 0 360 68" role="img" aria-label="гантели">${DEFS}${dbShape(100,34,sz,fmtN(tot))}${dbShape(260,34,sz,fmtN(tot))}</svg>`;}
+function kbSVG(tot){const kg=isLb()?tot/LB:tot,r=18+Math.min(12,Math.sqrt(Math.max(0,kg))*2),cy=76-r;
+  return`<svg class="vzsvg" viewBox="0 0 360 80" role="img" aria-label="гиря">${DEFS}<path d="M${180-r*.62} ${cy-r*.55}C${180-r*.9} ${cy-r*1.75} ${180+r*.9} ${cy-r*1.75} ${180+r*.62} ${cy-r*.55}" fill="none" stroke="url(#vzD)" stroke-width="${r*.26}" stroke-linecap="round"/><circle cx="180" cy="${cy}" r="${r}" fill="url(#vzD)"/>${rc(180-r*.66,76-4,r*1.32,6,2,'#1b1d23')}<text x="180" y="${cy+2}" text-anchor="middle" dominant-baseline="central" font-size="${r*.62}" font-weight="800" fill="#ff6b35">${fmtN(tot)}</text></svg>`;}
+function diskBtn(p,k){const d=26+PLH(p)*.09;return`<button class="disk" data-a="wplate" data-k="${k}" data-p="${p}" aria-label="добавить пару ${p}"><svg width="${d}" height="${d}" viewBox="0 0 44 44"><circle cx="22" cy="22" r="21" fill="${PLCOL[p]||'#888'}"/><circle cx="22" cy="22" r="17" fill="none" stroke="#00000033" stroke-width="2"/><text x="22" y="22.5" text-anchor="middle" dominant-baseline="central" font-size="${p===1.25?13:16}" font-weight="800" fill="${plInk(p)}">${p}</text></svg></button>`;}
+function vizHTML(e,s,k,label){const t=vizType(e),tot=toD(s.w||0),b=wBase(e),add=Math.max(0,r2(tot-b)),u=unitL(),two=t==='db'||t==='kb';
+  const f=two?(t==='db'?'одна гантель':'гиря'):`${b?(t==='plates'?'каретка':t==='stack'?'тренажёр':'гриф')+' '+fmtN(b)+' + ':''}${t==='stack'?'плашки':'блины'} ${fmtN(b&&tot<b?0:add)}`;
+  let body='';
+  if(t==='stack')body=stackSVG(b,add,k);
+  else if(two){let v=[];if(t==='db'){const sp=stepOf('db')||1;for(let x=sp;x<=Math.max(60,tot);){v.push(r2(x));x+=x<10?sp:x<30?Math.max(sp,2):5;}}else v=isLb()?[9,13,18,26,35,44,53,62,70,80,90,100]:[4,6,8,10,12,14,16,18,20,24,28,32,36,40,48];
+    if(tot&&!v.includes(tot)){v.push(tot);v.sort((a,c)=>a-c);}
+    body=(t==='db'?dbSVG(tot):kbSVG(tot))+`<div class="rack">${v.map(x=>`<button class="${x===tot?'on':''}" data-a="wchip" data-k="${k}" data-v="${x}">${fmtN(x)}</button>`).join('')}</div>`;}
+  else{const sp=plateSplit((tot-b)/2);body=barSVG(t,sp.out,k)+(sp.rest>0?`<div class="vzhint">Ещё ${fmtN(r2(sp.rest*2))} ${u} не набрать блинами</div>`:'')+`<div class="disks">${PLATES().map(p=>diskBtn(p,k)).join('')}<button class="vzx" data-a="wclear" data-k="${k}" aria-label="${t==='plates'?'без блинов':'пустой гриф'}">⟲</button></div>`;}
+  return`<div class="vzhead"><div class="vzinfo">${label?`<span>${label}</span>`:''}<span class="vzf">${f}</span></div><b class="vztot">${fmtN(tot)}<small>${u}</small></b></div>${body}`;}
+function vizCard(e,ex,w){if(!wSplit(e)||e.timed||!ex.sets.length)return'';const sel=(UI.vset||{})[ex.uid];let i=sel!=null&&ex.sets[sel]&&!ex.sets[sel].done?sel:ex.sets.findIndex(s=>!s.done);if(i<0)i=ex.sets.length-1;const s=ex.sets[i];
+  return`<div class="viz" data-uid="${ex.uid}">${vizHTML(e,s,`${w.id}|${ex.uid}|${i}`,s.done?'Все подходы выполнены':(s.warm?'Разминка':'Подход '+(i+1)+' из '+ex.sets.length)+' · '+(s.r||0)+' повт.')}</div>`;}
+function wBtn(e,s,k){const tot=toD(s.w||0),b=wBase(e),t=vizType(e);let sub;
+  if(t==='db')sub='гантель';else if(t==='kb')sub='гиря';
   else if(!tot)sub=b?'гриф '+fmtN(b):'нет веса';
   else sub=b&&tot>=b?fmtN(b)+' + '+fmtN(r2(tot-b)):'+'+fmtN(tot);
   return`<button class="wbtn" data-a="wsheet" data-k="${k}"><small>${sub}</small><b>${fmtN(tot)}</b></button>`;}
-function wSet(p,v){const g=getSet(p.k);if(!g.s)return;g.s.w=fromD(Math.max(0,r2(v)));save();paint();}
-ACT.wsheet=p=>{UI.stack.push({key:'wt',sk:p.k});paint();};
+/* новый вес получает выбранный подход и следующие невыполненные с тем же весом */
+function wSet(p,v){const g=getSet(p.k);if(!g.s)return;const old=g.s.w,nw=fromD(Math.max(0,r2(v)));g.ex.sets.forEach((x,j)=>{if(j===g.i||(j>g.i&&!x.done&&!x.warm&&!g.s.warm&&x.w===old))x.w=nw;});save();paint();}
+ACT.wsheet=p=>{const[,xid,i]=p.k.split('|');if(document.querySelector('#sheets .viz[data-uid="'+xid+'"]')){UI.vset=UI.vset||{};UI.vset[xid]=+i;paint();return;}UI.stack.push({key:'wt',sk:p.k});paint();};
 ACT.wmode=p=>{S.profile.wmode=p.v;save();paint();};
-ACT.wplate=p=>{const g=getSet(p.k);if(!g.s)return;const e=exById(g.ex.exId)||{},b=wBase(e),tot=toD(g.s.w||0),pl=+p.p;wSet(p,(tot<b?b:tot)+2*pl);};
-ACT.wunplate=p=>{const g=getSet(p.k);if(!g.s)return;const e=exById(g.ex.exId)||{},b=wBase(e),tot=toD(g.s.w||0);const sp=plateSplit((tot-b)/2);if(sp.rest>0&&!sp.out.length){wSet(p,b);return;}if(!sp.out.length){wSet(p,0);return;}const last=sp.out[sp.out.length-1];wSet(p,Math.max(b,tot-2*last));};
-ACT.wclear=p=>{const g=getSet(p.k);if(!g.s)return;const e=exById(g.ex.exId)||{};wSet(p,wBase(e));};
-ACT.wpin=p=>{const g=getSet(p.k);if(!g.s)return;const e=exById(g.ex.exId)||{},b=wBase(e),st=stepOf('mach'),n=+p.n,cur=Math.round(Math.max(0,toD(g.s.w||0)-b)/st);wSet(p,b+(n===cur?n-1:n)*st);};
+const wCur=p=>{const g=getSet(p.k);if(!g.s)return null;const e=exById(g.ex.exId)||{};return{b:wBase(e),tot:toD(g.s.w||0)};};
+ACT.wplate=p=>{const c=wCur(p);if(c)wSet(p,(c.tot<c.b?c.b:c.tot)+2*(+p.p));};
+ACT.wrm=p=>{const c=wCur(p);if(c)wSet(p,Math.max(c.b,c.tot-2*(+p.p)));};
+ACT.wunplate=p=>{const c=wCur(p);if(!c)return;const sp=plateSplit((c.tot-c.b)/2);if(!sp.out.length){wSet(p,sp.rest>0?c.b:0);return;}wSet(p,Math.max(c.b,c.tot-2*sp.out[sp.out.length-1]));};
+ACT.wclear=p=>{const c=wCur(p);if(c)wSet(p,c.b);};
+ACT.wpin=p=>{const c=wCur(p);if(!c)return;const st=stepOf('mach'),n=+p.n,cur=Math.round(Math.max(0,c.tot-c.b)/st);wSet(p,c.b+(n===cur?n-1:n)*st);};
 ACT.wchip=p=>wSet(p,+p.v);
 ACT.wall=p=>{const g=getSet(p.k);if(!g.s)return;g.ex.sets.forEach(x=>{if(!x.done&&!x.warm)x.w=g.s.w;});save();paint();};
-['wsheet','wmode','wplate','wunplate','wclear','wpin','wchip','wall'].forEach(a=>WRITE.add(a));
+['wsheet','wmode','wplate','wrm','wunplate','wclear','wpin','wchip','wall'].forEach(a=>WRITE.add(a));
 SH.wt=s=>{const g=getSet(s.sk),st=g.s;if(!st)return{t:'Вес',b:'<div class="card muted">Подход не найден</div>'};
-  const e=exById(g.ex.exId)||{},c=eqClass(e),tot=toD(st.w||0),b=wBase(e),add=Math.max(0,r2(tot-b)),k=s.sk,u=unitL();let vis='';
-  const tline=`<div class="wtot">${b?`<span><small>${c==='bar'?'гриф':'снаряд'}</small>${fmtN(b)}</span><i>+</i>`:''}<span><small>добавка</small>${fmtN(add)}</span><i>=</i><span class="big"><small>итого, ${u}</small>${fmtN(tot)}</span></div>`;
-  if(c==='bar'){const sp=plateSplit((tot-b)/2);const pl=p=>`<i class="pl" style="height:${PLH(p)}px;background:${PLCOL[p]||'#888'};color:${[5,15,1.25,35].includes(p)?'#222':'#fff'}">${p}</i>`;
-    const L=sp.out.slice().reverse().map(pl).join(''),R=sp.out.map(pl).join('');
-    vis=`<div class="barviz"><div class="bsl"></div>${L}<div class="bcore"></div>${R}<div class="bsl"></div></div>${sp.rest>0?`<div class="muted small" style="text-align:center">нет блинов под ещё ${fmtN(r2(sp.rest*2))} ${u}: впишите итог ниже</div>`:''}
-    <div class="muted small" style="text-align:center;margin:4px 0 8px">Блины на каждую сторону, касание добавляет пару</div>
-    <div class="pbtns">${PLATES().map(p=>`<button class="pbtn" style="--c:${PLCOL[p]||'#888'}" data-a="wplate" data-k="${k}" data-p="${p}"><b>${p}</b><small>+${fmtN(p*2)}</small></button>`).join('')}</div>
-    <div class="row" style="margin-top:8px;gap:8px"><button class="btn tonal grow" data-a="wunplate" data-k="${k}">− внешний блин</button><button class="btn tonal grow" data-a="wclear" data-k="${k}">Пустой гриф</button></div>`;}
-  else if(c==='mach'){const sp=stepOf('mach'),cnt=Math.round(add/sp),N=Math.min(30,Math.max(12,cnt+4));let rows='';
-    for(let i=1;i<=N;i++)rows+=`<button class="pin ${i<=cnt?'on':''} ${i===cnt?'top':''}" data-a="wpin" data-k="${k}" data-n="${i}"><span>${i}</span><em>${fmtN(r2(b+i*sp))}</em></button>`;
-    vis=`<div class="muted small" style="text-align:center;margin-bottom:6px">Стопка плашек: коснитесь плашки, где стоит штифт (по ${fmtN(sp)} ${u})</div><div class="pinstack">${rows}</div>`;}
-  else{let vals=[];if(c==='db'){const sp=stepOf('db')||1;for(let v=sp;v<=Math.max(60,tot);){vals.push(r2(v));v+=v<10?sp:v<30?Math.max(sp,2):5;}}else vals=isLb()?[9,13,18,26,35,44,53,62,70,80,90,100]:[4,6,8,10,12,14,16,18,20,24,28,32,36,40,48];
-    if(tot&&!vals.includes(tot)){vals.push(tot);vals.sort((x,y)=>x-y);}
-    vis=`<div class="muted small" style="text-align:center;margin-bottom:6px">${c==='db'?'Ряд гантелей: вес одной':'Вес одной гири'}</div><div class="rack">${vals.map(v=>`<button class="${v===tot?'on':''}" data-a="wchip" data-k="${k}" data-v="${v}">${fmtN(v)}</button>`).join('')}</div>`;}
+  const e=exById(g.ex.exId)||{},t=vizType(e),tot=toD(st.w||0),b=wBase(e),k=s.sk,u=unitL();
   const stp=`<div class="row" style="gap:8px;margin:10px 0 0"><div class="stp grow"><button data-a="step" data-k="${k}" data-f="w" data-d="-1" aria-label="меньше">−</button><input type="number" inputmode="decimal" step="any" value="${fmtN(tot)}" data-c="setv" data-k="${k}" data-f="w" aria-label="итого"><button data-a="step" data-k="${k}" data-f="w" data-d="1" aria-label="больше">+</button></div></div>`;
-  return{t:e.name||'Вес',r:'',b:`<div class="card">${c==='db'||c==='kb'?`<div class="wtot"><span class="big"><small>одна ${c==='db'?'гантель':'гиря'}, ${u}</small>${fmtN(tot)}</span></div>`:tline}${vis}</div><div class="card"><div class="muted small">Калькулятор: введите итоговый вес или двигайте шагами</div>${stp}${c==='bar'||c==='mach'?`<label class="field" style="margin-top:10px"><span>Вес ${c==='bar'?'грифа':'снаряда'}, ${u} (запоминается для упражнения)</span><input type="number" inputmode="decimal" step="any" value="${fmtN(b)}" data-c="wbase" data-k="${k}"></label>`:''}<button class="btn tonal" style="width:100%;margin-top:10px" data-a="wall" data-k="${k}">Этот вес всем невыполненным подходам</button></div>`};};
+  const base=t&&t!=='db'&&t!=='kb'?`<label class="field" style="margin-top:10px"><span>Вес ${t==='stack'?'тренажёра':t==='plates'?'каретки':'грифа'}, ${u} (запоминается для упражнения)</span><input type="number" inputmode="decimal" step="any" value="${fmtN(b)}" data-c="wbase" data-k="${k}"></label>`:'';
+  return{t:e.name||'Вес',r:'',b:`<div class="card">${vizHTML(e,st,k)}</div><div class="card"><div class="muted small">Калькулятор: введите итоговый вес или двигайте шагами</div>${stp}${base}<button class="btn tonal" style="width:100%;margin-top:10px" data-a="wall" data-k="${k}">Этот вес всем невыполненным подходам</button></div>`};};
 
 function handleLaunch(){try{const q=new URLSearchParams(location.search);if(![...q.keys()].length)return;
   const clean=()=>{try{history.replaceState(null,'',location.pathname);}catch(e){}};
