@@ -1138,7 +1138,7 @@ SH.gym=s=>{const g=S.gyms.find(x=>x.id===s.id);if(!g)return{t:'',b:''};
   return{t:esc(g.name),r:'',b:`<div class="card"><label class="field"><span>Название</span><input type="text" value="${esc(g.name)}" data-c="gymName" data-id="${g.id}"></label></div>
   <div class="sec">Оборудование · ${g.eq.length} из ${Object.keys(EQ).length}</div><div class="eqgrid">${Object.keys(EQ).map(c=>{const has=g.eq.includes(c);const br=g.broken&&g.broken[c];return`<div class="eqt ${has?'on':''}" role="checkbox" aria-checked="${has}" data-a="gymEqT" data-id="${g.id}" data-c="${c}"><div class="eqph">${eqImg(c)}<span class="eqchk">${has?'✓':''}</span><button class="eqinf" aria-label="О тренажёре" data-a="eqInfo" data-id="${g.id}" data-c="${c}">i</button>${br?'<span class="eqbrk">сломан</span>':''}</div><div class="eqn">${EQ[c]}</div></div>`;}).join('')}</div>
   <div class="hint">Нажмите на тренажёр, чтобы отметить его в зале, или на «i», чтобы узнать, как им пользоваться. Изображения ориентировочные: настоящие тренажёры могут выглядеть иначе.</div>
-  <div class="stack"><button class="btn tonal" data-a="gymShare" data-id="${g.id}">Поделиться залом</button><button class="btn danger" data-a="gymDel" data-id="${g.id}">Удалить зал</button></div>`};};
+  ${gymStacksHTML(g)}<div class="stack"><button class="btn tonal" data-a="gymShare" data-id="${g.id}">Поделиться залом</button><button class="btn danger" data-a="gymDel" data-id="${g.id}">Удалить зал</button></div>`};};
 SH.eqinfo=s=>{const g=S.gyms.find(x=>x.id===s.id);const c=s.c;if(!EQ[c])return{t:'',b:''};const has=g&&g.eq.includes(c);const br=g&&g.broken&&g.broken[c];
   return{t:esc(EQ[c]),r:'',b:`${eqBig(c)}<div class="card"><div>${esc(EQD[c])}</div></div>${EQDEMO[c]?`<div class="sec">Как выглядит в работе</div><div class="card">${framesHTML(...EQDEMO[c])}</div>`:''}${g?`<div class="stack"><button class="btn ${has?'tonal':'primary'}" data-a="gymEqT" data-id="${g.id}" data-c="${c}">${has?'Убрать из зала':'Добавить в зал'}</button>${has?`<button class="btn tonal" data-a="gymBrokenT" data-id="${g.id}" data-c="${c}" style="${br?'color:var(--danger)':''}">${br?'Сломан с '+fmtD(br)+' · снять отметку':'Отметить сломанным'}</button>`:''}</div>`:''}`};};
 SH.automation=()=>{const B=SC_BASE();const age=backupAge();
@@ -1505,7 +1505,7 @@ const fmtN=x=>String(+(+x).toFixed(1));
 const WMODE=()=>S.profile.wmode==='calc'?'calc':'split';
 function wBase(e){const P=S.profile;const o=P.bases&&P.bases[e.name];if(o!=null&&o!=='')return +o;if(eqClass(e)!=='bar')return 0;const df=STEPDEF(),q=e.eq||[],b0=(P.steps&&P.steps.barW)||df.barW;return q.includes('bar')?b0:q.includes('ez')?Math.round(b0/2):q.includes('trapbar')?Math.round(b0*1.25):0;}
 const PLM=['legpress','hack','tbar','mglute','sled'];
-function vizType(e){const q=e.eq||[],h=x=>q.includes(x);if(h('db'))return'db';if(h('kb'))return'kb';if(h('smith'))return'smith';if(h('trapbar'))return'trap';if(h('ez'))return'ez';if(h('bar'))return'bar';if(q.some(x=>PLM.includes(x)))return'plates';return q.some(x=>MACH.has(x))?'stack':null;}
+function vizType(e){const q=e.eq||[],h=x=>q.includes(x);if(h('db'))return'db';if(h('kb'))return'kb';if(h('smith'))return'smith';if(h('trapbar'))return'trap';if(h('ez'))return'ez';if(h('bar'))return'bar';{const sc=q.find(x=>x==='legpress'||x==='mglute');if(sc){const g=gymOf(curGymId()),z=g&&g.stacks&&g.stacks[sc];if(z&&!z.off&&z.u===unitL())return'stack';}}if(q.some(x=>PLM.includes(x)))return'plates';return q.some(x=>MACH.has(x))?'stack':null;}
 const wSplit=e=>WMODE()==='split'&&!!vizType(e);
 const PLATES=()=>isLb()?[45,35,25,10,5,2.5]:[25,20,15,10,5,2.5,1.25];
 const PLCOL={25:'#d6403a',20:'#2f6fdc',15:'#e8b923',10:'#2e9e55',5:'#dfe2e9',2.5:'#3a3d46',1.25:'#aeb3bf',45:'#2f6fdc',35:'#e8b923'};
@@ -1536,7 +1536,7 @@ function diskBtn(p,k){const d=26+PLH(p)*.09;return`<button class="disk" data-a="
 function vizHTML(e,s,k,label){const t=vizType(e),tot=toD(s.w||0),b=wBase(e),add=Math.max(0,r2(tot-b)),u=unitL(),two=t==='db'||t==='kb';
   const f=two?(t==='db'?'одна гантель':'гиря'):(t==='stack'&&stackVals(e))?'по плашкам тренажёра':`${b?(t==='plates'?'каретка':t==='stack'?'тренажёр':'гриф')+' '+fmtN(b)+' + ':''}${t==='stack'?'плашки':'блины'} ${fmtN(b&&tot<b?0:add)}`;
   let body='';
-  if(t==='stack'){const sv=stackVals(e);body=stackSVG(b,add,k,sv,tot)+`<button class="stklink" data-a="stkOpen" data-k="${k}">${sv?'Плашки этого тренажёра · изменить':'Другие числа на плашках? Настроить'}</button>`;}
+  if(t==='stack'){const sv=stackVals(e);body=stackSVG(b,add,k,sv,tot)+stkLink(e,k);}
   else if(two){let v=[];if(t==='db'){const sp=stepOf('db')||1;for(let x=sp;x<=Math.max(60,tot);){v.push(r2(x));x+=x<10?sp:x<30?Math.max(sp,2):5;}}else v=isLb()?[9,13,18,26,35,44,53,62,70,80,90,100]:[4,6,8,10,12,14,16,18,20,24,28,32,36,40,48];
     if(tot&&!v.includes(tot)){v.push(tot);v.sort((a,c)=>a-c);}
     body=(t==='db'?dbSVG(tot):kbSVG(tot))+`<div class="rack">${v.map(x=>`<button class="${x===tot?'on':''}" data-a="wchip" data-k="${k}" data-v="${x}">${fmtN(x)}</button>`).join('')}</div>`;}
@@ -1580,23 +1580,32 @@ ACT.loadT=p=>{const e=exById(p.e);if(!e)return;const P=S.profile;P.loadT=P.loadT
 function loadMenu(e){if(e.timed)return'';const c=loadT(e);return`<div class="sec">Чем нагружаем</div><div class="seg">${[['w','Вес'],['band','Резинка'],['none','Без веса']].map(([v,n])=>`<button class="${c===v?'on':''}" data-a="loadT" data-e="${e.id}" data-v="${v}">${n}</button>`).join('')}</div>`;}
 function fmtSetsFor(e,arr){const t=e.timed?'w':loadT(e);if(t==='w')return fmtSets(arr)+(e.timed?'':' '+unitL());return arr.slice(0,4).map(s=>t==='band'?BANDS[s.b||2]+' × '+(s.r||0):(s.r||0)+' повт.').join(' · ')+(arr.length>4?' …':'');}
 
-/* ---- свои плашки у тренажёра (отдельно для каждого зала) ---- */
+/* ---- свои плашки у тренажёра: хранятся в настройках зала, одна развесовка на тренажёр ---- */
+const STK_DEF={lpd:0};
+const STK_OPT=['legpress','mglute'];
+const stkCode=e=>(e.eq||[]).find(q=>MACH.has(q)&&(!PLM.includes(q)||STK_OPT.includes(q)))||null;
 function curGymId(){for(let i=UI.stack.length-1;i>=0;i--){const x=UI.stack[i],id=x.id||(x.sk&&x.sk.split('|')[0]);const w=id&&findW(id);if(w)return w.gymId||'';}return S.lastGym||'';}
-const STK_DEF={'Тяга верхнего блока':0};
-function stackVals(e){if(vizType(e)!=='stack')return null;const c=(S.profile.stacks||{})[curGymId()+'|'+e.name];if(c){if(c.off)return null;if(c.u===unitL()&&c.v.length)return c.v;}const d=STK_DEF[e.name];return d==null?null:STK_PRESETS[d][isLb()?'lb':'kg'];}
+function gymStack(g,c){const x=g&&g.stacks&&g.stacks[c];if(x){if(x.off)return null;if(x.u===unitL()&&x.v.length)return x.v;}const d=STK_DEF[c];return d==null?null:STK_PRESETS[d][isLb()?'lb':'kg'];}
+function stackVals(e){if(vizType(e)!=='stack')return null;const c=stkCode(e);return c?gymStack(gymOf(curGymId()),c):null;}
+(function migrateStacks(){const m=S.profile.stacks;if(!m)return;Object.keys(m).forEach(k=>{const i=k.indexOf('|'),g=S.gyms.find(x=>x.id===k.slice(0,i)),e=LIB.concat(S.custom||[]).find(x=>x.name===k.slice(i+1)),c=e&&stkCode(e);if(g&&c){g.stacks=g.stacks||{};if(!g.stacks[c])g.stacks[c]=m[k];}});delete S.profile.stacks;save();})();
 function parseStack(txt){const s=String(txt||'').trim().replace(/(\d),(\d)(?!\d*[,.])/g,(m,a,b)=>/[\s;]/.test(txt)?a+'.'+b:m);
   return[...new Set((s.split(/[\s;,]+/).map(x=>parseFloat(x))).filter(x=>x>0&&x<2000))].sort((a,b)=>a-b);}
 function stepStack(vals,cur,d){if(d>0){const n=vals.find(x=>x>cur+1e-6);return n==null?vals[vals.length-1]:n;}const lo=vals.filter(x=>x<cur-1e-6);return lo.length?lo[lo.length-1]:0;}
-ACT.stkOpen=p=>{UI.stack.push({key:'stk',sk:p.k});paint();};
-SH.stk=s=>{const g=getSet(s.sk);if(!g.s)return{t:'Плашки',b:''};const e=exById(g.ex.exId)||{},v=stackVals(e),gym=gymOf(curGymId());
-  return{t:'Плашки тренажёра',r:'',b:`<div class="card"><b>${esc(e.name)}</b><div class="muted small" style="margin-top:4px">У разных производителей разная разбивка. Настройка запомнится для этого упражнения${gym?' в зале «'+esc(gym.name)+'»':''}.</div></div>
-  ${stkPresetCard()}<div class="card"><div class="sec" style="margin:0 0 8px">Ровный шаг</div><div class="row" style="gap:8px"><label class="field grow"><span>Первая, ${unitL()}</span><input type="number" step="any" inputmode="decimal" id="stkA" value="${v?v[0]:stepOf('mach')}"></label><label class="field grow"><span>Шаг</span><input type="number" step="any" inputmode="decimal" id="stkS" value="${v&&v.length>1?r2(v[1]-v[0]):stepOf('mach')}"></label><label class="field grow"><span>Плашек</span><input type="number" inputmode="numeric" id="stkN" value="${v?v.length:16}"></label></div><button class="btn tonal" style="width:100%" data-a="stkGen" data-k="${s.sk}">Заполнить список</button></div>
+function stkLink(e,k){const g=gymOf(curGymId());if(!g||!stkCode(e)||!own())return'';return`<button class="stklink" data-a="stkOpen" data-k="${k}">Развесовка · настройки зала «${esc(g.name)}»</button>`;}
+function gymStacksHTML(g){const cs=g.eq.filter(c=>MACH.has(c)&&(!PLM.includes(c)||STK_OPT.includes(c)));if(!cs.length)return'';
+  return`<div class="sec">Развесовка тренажёров</div><div class="grp">${cs.map(c=>{const v=gymStack(g,c);return`<button class="li" data-a="stkGym" data-g="${g.id}" data-c="${c}"><div class="grow"><div>${EQ[c]}</div><div class="muted small">${v?fmtN(v[0])+'–'+fmtN(v[v.length-1])+' '+unitL()+', значений: '+v.length:STK_OPT.includes(c)?'на блинах':'обычная, шаг '+fmtN(stepOf('mach'))+' '+unitL()}</div></div><span class="muted">›</span></button>`;}).join('')}</div><div class="hint">Числа на плашках у тренажёров этого зала. Развесовка действует для всех упражнений на этом тренажёре.</div>`;}
+ACT.stkOpen=p=>{const g=getSet(p.k);if(!g.s)return;const c=stkCode(exById(g.ex.exId)||{}),gid=curGymId();if(!c||!gymOf(gid))return toast('Выберите зал у тренировки');UI.stack.push({key:'stk',g:gid,c});paint();};
+ACT.stkGym=p=>{UI.stack.push({key:'stk',g:p.g,c:p.c});paint();};
+SH.stk=s=>{const gym=S.gyms.find(x=>x.id===s.g);if(!gym)return{t:'Развесовка',b:''};const v=gymStack(gym,s.c),at=`data-g="${s.g}" data-c="${s.c}"`;
+  return{t:'Развесовка',r:'',b:`<div class="card"><b>${EQ[s.c]}</b><div class="muted small" style="margin-top:4px">Зал «${esc(gym.name)}». Действует для всех упражнений на этом тренажёре.</div></div>
+  ${stkPresetCard(s.c)}<div class="card"><div class="sec" style="margin:0 0 8px">Ровный шаг</div><div class="row" style="gap:8px"><label class="field grow"><span>Первая, ${unitL()}</span><input type="number" step="any" inputmode="decimal" id="stkA" value="${v?v[0]:stepOf('mach')}"></label><label class="field grow"><span>Шаг</span><input type="number" step="any" inputmode="decimal" id="stkS" value="${v&&v.length>1?r2(v[1]-v[0]):stepOf('mach')}"></label><label class="field grow"><span>Плашек</span><input type="number" inputmode="numeric" id="stkN" value="${v?v.length:16}"></label></div><button class="btn tonal" style="width:100%" data-a="stkGen">Заполнить список</button></div>
   <div class="card"><label class="field"><span>Числа на плашках, как написано на тренажёре (через пробел)</span><textarea id="stkL" rows="3" placeholder="7 14 21 28 35 42 49 57 64">${v?v.join(' '):''}</textarea></label></div>
-  <div class="stack"><button class="btn primary" data-a="stkSave" data-k="${s.sk}">Сохранить</button>${v?`<button class="btn" style="background:var(--fill)" data-a="stkReset" data-k="${s.sk}">Вернуть обычные</button>`:''}</div>`};};
+  <div class="stack"><button class="btn primary" data-a="stkSave" ${at}>Сохранить</button>${v?`<button class="btn" style="background:var(--fill)" data-a="stkReset" ${at}>Вернуть обычные</button>`:''}</div>`};};
 ACT.stkGen=()=>{const a=num($('#stkA').value),st=num($('#stkS').value),n=Math.min(60,Math.round(num($('#stkN').value)));if(!(a>0&&st>0&&n>0))return toast('Заполните все три поля');$('#stkL').value=Array.from({length:n},(_,i)=>r2(a+i*st)).join(' ');};
-ACT.stkSave=p=>{const g=getSet(p.k);if(!g.s)return;const e=exById(g.ex.exId)||{},v=parseStack($('#stkL').value);if(!v.length)return toast('Введите числа с плашек или заполните список');const P=S.profile;P.stacks=P.stacks||{};P.stacks[curGymId()+'|'+e.name]={u:unitL(),v};UI.stack.pop();save();paint();toast('Плашки сохранены');};
-ACT.stkReset=p=>{const g=getSet(p.k);if(!g.s)return;const e=exById(g.ex.exId)||{};const P=S.profile;P.stacks=P.stacks||{};if(e.name in STK_DEF)P.stacks[curGymId()+'|'+e.name]={off:true};else delete P.stacks[curGymId()+'|'+e.name];UI.stack.pop();save();paint();};
-
+function setGymStack(p,val){const g=S.gyms.find(x=>x.id===p.g);if(!g)return;g.stacks=g.stacks||{};if(val)g.stacks[p.c]=val;else delete g.stacks[p.c];g.version=(g.version||1)+1;UI.stack.pop();save();paint();}
+ACT.stkSave=p=>{const v=parseStack($('#stkL').value);if(!v.length)return toast('Введите числа с плашек или заполните список');setGymStack(p,{u:unitL(),v});toast('Развесовка сохранена');};
+ACT.stkReset=p=>{setGymStack(p,p.c in STK_DEF?{off:true}:null);};
+WRITE.add('stkGym');
 /* ---- автозакрытие после 4 часов ---- */
 const AUTO_MS=4*36e5;
 function autoClose(){let n=0;const now=Date.now();S.workouts.forEach(w=>{if(w.status!=='active')return;if(now-Math.max(w.startedAt||now,w.resumedAt||0)<AUTO_MS)return;
@@ -1722,9 +1731,13 @@ const STK_PRESETS=[
   {n:'По 5 кг',d:'5–100 кг, 20 плашек',kg:lbRange(5,100,5),lb:lbRange(10,200,10)},
   {n:'Technogym Selection',d:'до 90 кг, с доплашкой 2,5 кг',kg:lbRange(5,90,2.5),lb:lbRange(10,200,5)},
   {n:'Matrix Versa',d:'до 72 кг, шаг 5 фунтов',kg:toKgList(lbRange(10,160,5)),lb:lbRange(10,160,5)},
-  {n:'Matrix Ultra',d:'до 90 кг, довески по 2,5 фунта',kg:toKgList(lbRange(10,200,2.5)),lb:lbRange(10,200,2.5)},
   {n:'Life Fitness Signature',d:'до 131 кг, шаг 5 фунтов',kg:toKgList(lbRange(10,290,5)),lb:lbRange(10,290,5)}];
-function stkPresetCard(){return`<div class="card"><div class="sec" style="margin:0 0 8px">Готовые развесовки</div><div class="stkpre">${STK_PRESETS.map((p,i)=>`<button data-a="stkPreset" data-i="${i}"><b>${p.n}</b><small>${isLb()?'в фунтах':p.d}</small></button>`).join('')}</div><div class="muted small" style="margin-top:8px">Выберите похожую и сверьте с наклейкой: у одного бренда бывают разные модели и стеки. Первая плашка и промежуточные числа могут отличаться.</div></div>`;}
+/* Matrix Ultra G7: [модель, плашек, шаг кг, довески кг, шаг фунты, довески фунты] */
+const G7A=[1.1,2.3,3.4],G7L=[2.5,5,7.5];
+const G7={legpress:['G7-S70',20,9,[2.3,4.5,6.8],20,[5,10,15]],legext:['G7-S71',24,4.5,G7A,10,G7L],legcurl:['G7-S72',20,4.5,G7A,10,G7L],mhip:['G7-S74',20,4.5,G7A,10,G7L],mabd:['G7-S75',20,4.5,G7A,10,G7L],mglute:['G7-S78',14,4.5,G7A,10,G7L],mchest:['G7-S13',24,4.5,G7A,10,G7L],pecdeck:['G7-S22',30,4.5,G7A,10,G7L],lpd:['G7-S33',24,4.5,G7A,10,G7L],mrow:['G7-S34',24,4.5,G7A,10,G7L],mshoulder:['G7-S23',20,4.5,G7A,10,G7L],marm:['G7-S40',20,4.5,G7A,10,G7L],mabs:['G7-S51',24,4.5,G7A,10,G7L],mlow:['G7-S52',24,4.5,G7A,10,G7L]};
+function g7Vals(c){const x=G7[c],lb=isLb(),st=lb?x[4]:x[2],ad=[0].concat(lb?x[5]:x[3]),out=[];for(let i=1;i<=x[1];i++)ad.forEach(a=>out.push(r2(Math.round((i*st+a)*10)/10)));return out;}
+ACT.stkG7=(p,el)=>{$('#stkL').value=g7Vals(p.c).join(' ');document.querySelectorAll('.stkpre button').forEach(b=>b.classList.toggle('on',b===el));toast('Список заполнен, проверьте и нажмите «Сохранить»');};
+function stkPresetCard(c){const x=G7[c];return`<div class="card"><div class="sec" style="margin:0 0 8px">Готовые развесовки</div><div class="stkpre">${x?`<button data-a="stkG7" data-c="${c}" style="grid-column:span 2"><b>Matrix Ultra · ${x[0]}</b><small>${isLb()?'плашки по '+x[4]+' lb с довесками':'до '+fmtN(x[1]*x[2]+x[3][2])+' кг: плашки по '+fmtN(x[2])+' кг и довески +'+x[3].map(fmtN).join(' / ')}</small></button>`:''}${STK_PRESETS.map((p,i)=>`<button data-a="stkPreset" data-i="${i}"><b>${p.n}</b><small>${isLb()?'в фунтах':p.d}</small></button>`).join('')}</div><div class="muted small" style="margin-top:8px">Выберите похожую и сверьте с наклейкой: у одного бренда бывают разные модели и стеки. Первая плашка и промежуточные числа могут отличаться.</div></div>`;}
 ACT.stkPreset=(p,el)=>{const x=STK_PRESETS[+p.i];$('#stkL').value=(isLb()?x.lb:x.kg).join(' ');document.querySelectorAll('.stkpre button').forEach(b=>b.classList.toggle('on',b===el));toast('Список заполнен, проверьте и нажмите «Сохранить»');};
 function handleLaunch(){try{const q=new URLSearchParams(location.search);if(![...q.keys()].length)return;
   const clean=()=>{try{history.replaceState(null,'',location.pathname);}catch(e){}};
