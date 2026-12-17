@@ -342,7 +342,30 @@ input[type=text],input[type=number],input[type=date],select,textarea{border:1px 
 .stkpre button b{font-size:13.5px;font-weight:600}
 .stkpre button small{font-size:11px;color:var(--muted)}
 .stkpre button.on{border-color:var(--accent)}
-</style>
+.mrow.mbtn{width:100%;background:none;border:0;color:inherit;font:inherit;text-align:left;padding:8px 0;min-height:40px;cursor:pointer}
+.mrow.mbtn em{font-style:normal;color:var(--text2);margin-left:5px;display:inline-block;transition:transform .2s}
+.mrow.mbtn em.op{transform:rotate(90deg)}
+.musl{background:var(--fill);border-radius:16px;padding:6px 12px 10px;margin:0 0 6px}
+.musi{padding:7px 0}
+.musi .t{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-bottom:5px}
+.musi .t b{font-weight:500;font-variant-numeric:tabular-nums}
+.musi .track{margin:0}
+.musi small{display:block;font-size:12px;color:var(--text2);margin-top:3px}
+.musi.z .t{color:var(--text2)}
+.musn{font-size:12px;color:var(--text2);margin-top:6px}
+.mush{font-size:12px;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.musr{display:flex;gap:10px;align-items:flex-start;padding:6px 0}
+.musr i{width:10px;height:10px;border-radius:5px;margin-top:6px;flex:none;opacity:.4}
+.musr.p i{opacity:1}
+.musr b{display:block;font-weight:500;font-size:15px}
+.musr span{display:block;font-size:13px;color:var(--text2)}.howx h4{margin:16px 0 6px;font-size:12px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.05em}
+.howx h4:first-child{margin-top:0}
+.howx ul,.howx ol{margin:0;padding-left:20px}
+.howx li{margin:0 0 7px;font-size:15px;line-height:1.4}
+.howx p{margin:0;font-size:15px;line-height:1.4}
+.howx ul.bad{list-style:none;padding:0}
+.howx ul.bad li{position:relative;padding-left:20px}
+.howx ul.bad li:before{content:'×';position:absolute;left:2px;color:var(--danger);font-weight:600}</style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1036,7 +1059,7 @@ function exCard(ex,w,D,opt){opt=opt||{};const e=exById(ex.exId,D);if(!e)return''
   const doneN=ex.sets.filter(s=>s.done).length;const[pat,tool,how]=exMeta(e);
   let h=`<div class="card ex${opt.focus?' focus':''}"><div class="row" style="flex-wrap:nowrap"><div class="grow"><div class="exn">${esc(e.name)}${rk?'<span class="warnb">⚠ ограничение</span>':''}</div><div class="muted small">${accLine(e,ex)}${e.bw?' · свой вес':''}${e.timed?' · на время':''}</div></div><button class="iconbtn" data-a="exInfo" data-id="${e.id}" aria-label="Как выполнять">ⓘ</button>${(edit&&!opt.focus)?`<button class="iconbtn" data-a="exDelQ" data-id="${w.id}" data-x="${ex.uid}" aria-label="Удалить упражнение" style="color:var(--danger)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>`:''}${own()?`<button class="iconbtn" data-a="exMenu" data-id="${w.id}" data-x="${ex.uid}">⋯</button>`:''}</div>`;
   h+=accChips(ex,e,w,edit);
-  if(opt.focus){h+=`<div class="exfig">${exFig(e,pat,tool)}</div>`;if(how)h+=`<details class="how"><summary>Как выполнять</summary><p class="small">${esc(how)}</p></details>`;}
+  if(opt.focus){h+=`<div class="exfig">${exFig(e,pat,tool)}</div>`;if(how)h+=`<details class="how"><summary>Как выполнять</summary><p class="small">${esc(how)}</p><button class="stklink" data-a="exInfo" data-id="${e.id}">Подробная инструкция и мышцы</button></details>`;}
   if(w.tpl&&S.profile.coach)h+=`<label class="field" style="margin-top:6px"><span>Заметка тренера</span><input type="text" value="${esc(ex.coachNote||'')}" data-c="exCoach" data-k="${w.id}|${ex.uid}|0"></label>`;
   else if(ex.coachNote)h+=`<div class="coach">Тренер: ${esc(ex.coachNote)}</div>`;
   if(prev.length)h+=`<div class="muted small" style="margin-top:4px">Прошлый раз: ${fmtSetsFor(e,prev)}</div>`;if(opt.focus)h+=progRow(e,ex,w,D);
@@ -1107,6 +1130,7 @@ SH.custom=s=>({t:'Своё упражнение',r:'',b:`<div class="card"><labe
 SH.exinfo=s=>{const e=exById(s.id);if(!e)return{t:'',b:''};const[pat,tool,how,tip]=exMeta(e);const g=subBig[e.sub];
   return{t:'Как выполнять',r:'',b:`<div class="card">${exFig(e,pat,tool)}<div class="muted small" style="margin-top:8px">${EXP[e.name]?'Слева начало движения, справа конец. Оранжевым отмечены работающие мышцы.':'Рисунок схематичный: показывает начальное и конечное положение.'}</div></div>
   <div class="card"><div class="exn">${esc(e.name)}</div><div class="muted small">${BIG[g].n} · ${SUB[e.sub]}${e.bw?' · со своим весом':''}</div>${muscleInfo(e)}${how?`<p>${esc(how)}</p>`:'<p class="muted">Своё упражнение: описания нет.</p>'}${tip?`<div class="coach">Совет: ${esc(tip)}</div>`:''}</div>
+  ${howBlock(e)}${musBlock(e)}
   ${e.eq.length?`<div class="sec">Нужно оборудование</div><div class="grp">${e.eq.map(c=>`<div class="li">${EQI[c]}<div class="grow"><b>${EQ[c]}</b><div class="muted small">${EQD[c]}</div></div></div>`).join('')}</div>`:'<div class="hint">Оборудование не нужно.</div>'}`};};
 SH.exm=s=>{const{w,ex}=getWEx(s.id,s.x);if(!ex)return{t:'',b:''};const e=exById(ex.exId);const g=gymOf(w.gymId);
   const alts=allEx().filter(x=>x.id!==e.id&&x.sub===e.sub&&(!g||(x.eq.every(q=>g.eq.includes(q))&&!x.eq.some(q=>g.broken&&g.broken[q]))));
@@ -1505,7 +1529,7 @@ const fmtN=x=>String(+(+x).toFixed(1));
 const WMODE=()=>S.profile.wmode==='calc'?'calc':'split';
 function wBase(e){const P=S.profile;if(vizType(e)==='plates'){const g=gymOf(curGymId()),x=g&&g.start&&g.start[plCode(e)];if(x&&x.u===unitL())return x.v;}const o=P.bases&&P.bases[e.name];if(o!=null&&o!=='')return +o;if(eqClass(e)!=='bar')return 0;const df=STEPDEF(),q=e.eq||[],b0=(P.steps&&P.steps.barW)||df.barW;return q.includes('bar')?b0:q.includes('ez')?Math.round(b0/2):q.includes('trapbar')?Math.round(b0*1.25):0;}
 const PLM=['legpress','hack','tbar','mglute','sled'];
-function vizType(e){const q=e.eq||[],h=x=>q.includes(x);if(h('db'))return'db';if(h('kb'))return'kb';if(h('smith'))return'smith';if(h('trapbar'))return'trap';if(h('ez'))return'ez';if(h('bar'))return'bar';{const sc=q.find(x=>x==='legpress'||x==='mglute');if(sc){const g=gymOf(curGymId()),z=g&&g.stacks&&g.stacks[sc];if(z&&!z.off&&z.u===unitL())return'stack';}}if(q.some(x=>PLM.includes(x)))return'plates';return q.some(x=>MACH.has(x))?'stack':null;}
+function vizType(e){const q=e.eq||[],h=x=>q.includes(x);if(h('db'))return'db';if(h('kb'))return'kb';if(h('smith'))return'smith';if(h('trapbar'))return'trap';if(h('ez'))return'ez';if(h('bar'))return'bar';const mc=mCode(e);return mc?(isPl(gymOf(curGymId()),mc)?'plates':'stack'):null;}
 const wSplit=e=>WMODE()==='split'&&!!vizType(e);
 const PLATES=()=>isLb()?[45,35,25,10,5,2.5]:[25,20,15,10,5,2.5,1.25];
 const PLCOL={25:'#d6403a',20:'#2f6fdc',15:'#e8b923',10:'#2e9e55',5:'#dfe2e9',2.5:'#3a3d46',1.25:'#aeb3bf',45:'#2f6fdc',35:'#e8b923'};
@@ -1582,8 +1606,12 @@ function fmtSetsFor(e,arr){const t=e.timed?'w':loadT(e);if(t==='w')return fmtSet
 
 /* ---- свои плашки у тренажёра: хранятся в настройках зала, одна развесовка на тренажёр ---- */
 const STK_DEF={lpd:0};
-const STK_OPT=['legpress','mglute'];
-const stkCode=e=>(e.eq||[]).find(q=>MACH.has(q)&&(!PLM.includes(q)||STK_OPT.includes(q)))||null;
+const ONE_KIND=['cable','assist','tbar','sled'];
+const isDual=c=>MACH.has(c)&&!ONE_KIND.includes(c);
+function mCode(e){const q=e.eq||[];return q.find(x=>PLM.includes(x))||q.find(x=>MACH.has(x))||null;}
+function isPl(g,c){if(!isDual(c))return PLM.includes(c);const m=g&&g.mode&&g.mode[c];if(m)return m==='plates';if(!PLM.includes(c))return false;const z=g&&g.stacks&&g.stacks[c];return !(z&&!z.off&&z.u===unitL());}
+const stkCode=e=>{const c=mCode(e);return c&&MACH.has(c)?c:null;};
+function modeSeg(gym,c){if(!isDual(c))return'';const pl=isPl(gym,c),b=(v,l,on)=>`<button class="${on?'on':''}" data-a="stkMode" data-g="${gym.id}" data-c="${c}" data-v="${v}">${l}</button>`;return`<div class="seg" style="margin:12px 0">${b('stack','С плашками',!pl)}${b('plates','На блинах',pl)}</div>`;}
 function curGymId(){for(let i=UI.stack.length-1;i>=0;i--){const x=UI.stack[i],id=x.id||(x.sk&&x.sk.split('|')[0]);const w=id&&findW(id);if(w)return w.gymId||'';}return S.lastGym||'';}
 function gymStack(g,c){const x=g&&g.stacks&&g.stacks[c];if(x){if(x.off)return null;if(x.u===unitL()&&x.v.length)return x.v;}const d=STK_DEF[c];return d==null?null:STK_PRESETS[d][isLb()?'lb':'kg'];}
 function stackVals(e){if(vizType(e)!=='stack')return null;const c=stkCode(e);return c?gymStack(gymOf(curGymId()),c):null;}
@@ -1591,13 +1619,14 @@ function stackVals(e){if(vizType(e)!=='stack')return null;const c=stkCode(e);ret
 function parseStack(txt){const s=String(txt||'').trim().replace(/(\d),(\d)(?!\d*[,.])/g,(m,a,b)=>/[\s;]/.test(txt)?a+'.'+b:m);
   return[...new Set((s.split(/[\s;,]+/).map(x=>parseFloat(x))).filter(x=>x>0&&x<2000))].sort((a,b)=>a-b);}
 function stepStack(vals,cur,d){if(d>0){const n=vals.find(x=>x>cur+1e-6);return n==null?vals[vals.length-1]:n;}const lo=vals.filter(x=>x<cur-1e-6);return lo.length?lo[lo.length-1]:0;}
-const plCode=e=>(e.eq||[]).find(q=>PLM.includes(q))||null;
+const plCode=mCode;
 function setStart(g,c,raw){g.start=g.start||{};if(String(raw).trim()==='')delete g.start[c];else g.start[c]={u:unitL(),v:Math.max(0,r2(num(raw)))};g.version=(g.version||1)+1;}
-function onPlates(g,c){const z=g.stacks&&g.stacks[c];return PLM.includes(c)&&!(STK_OPT.includes(c)&&z&&!z.off&&z.u===unitL());}
+const onPlates=isPl;
 function stkLink(e,k){const g=gymOf(curGymId());if(!g||!(stkCode(e)||plCode(e))||!own())return'';return`<button class="stklink" data-a="stkOpen" data-k="${k}">${vizType(e)==='plates'?'Стартовое сопротивление':'Развесовка'} · настройки зала «${esc(g.name)}»</button>`;}
-ACT.startSave=p=>{const g=S.gyms.find(x=>x.id===p.g);if(!g)return;setStart(g,p.c,$('#startV').value);if(g.stacks)delete g.stacks[p.c];UI.stack.pop();save();paint();toast('Сохранено');};
-ACT.stkMode=p=>{UI.stack[UI.stack.length-1].mode=p.v;paint();};
-function startSheet(gym,s){const x=gym.start&&gym.start[s.c];return{t:'Стартовое сопротивление',r:'',b:`<div class="card"><b>${EQ[s.c]}</b><div class="muted small" style="margin-top:4px">Зал «${esc(gym.name)}». Тренажёр на блинах: впишите, сколько он весит без блинов. Блины приложение прибавит само.</div></div>${STK_OPT.includes(s.c)?`<div class="seg"><button class="on">На блинах</button><button data-a="stkMode" data-v="stack">С плашками</button></div>`:''}
+ACT.startSave=p=>{const g=S.gyms.find(x=>x.id===p.g);if(!g)return;setStart(g,p.c,$('#startV').value);UI.stack.pop();save();paint();toast('Сохранено');};
+ACT.stkMode=p=>{const g=S.gyms.find(x=>x.id===p.g);if(!g)return;g.mode=g.mode||{};g.mode[p.c]=p.v;g.version=(g.version||1)+1;save();paint();};
+WRITE.add('stkMode');
+function startSheet(gym,s){const x=gym.start&&gym.start[s.c];return{t:'Стартовое сопротивление',r:'',b:`<div class="card"><b>${EQ[s.c]}</b><div class="muted small" style="margin-top:4px">Зал «${esc(gym.name)}». Тренажёр на блинах: впишите, сколько он весит без блинов. Блины приложение прибавит само.</div></div>${modeSeg(gym,s.c)}
   <div class="card"><label class="field" style="margin:0"><span>Стартовое сопротивление, ${unitL()}</span><input type="number" step="any" inputmode="decimal" id="startV" placeholder="0" value="${x&&x.u===unitL()?x.v:''}"></label></div>
   <div class="stack"><button class="btn primary" data-a="startSave" data-g="${s.g}" data-c="${s.c}">Сохранить</button></div>`};}
 WRITE.add('startSave');
@@ -1607,8 +1636,8 @@ function gymStacksHTML(g){const cs=g.eq.filter(c=>MACH.has(c)&&!onPlates(g,c)),p
   return ph+`<div class="sec">Развесовка тренажёров</div><div class="grp">${cs.map(c=>{const v=gymStack(g,c);return`<button class="li" data-a="stkGym" data-g="${g.id}" data-c="${c}"><div class="grow"><div>${EQ[c]}</div><div class="muted small">${v?fmtN(v[0])+'–'+fmtN(v[v.length-1])+' '+unitL()+', значений: '+v.length:'обычная, шаг '+fmtN(stepOf('mach'))+' '+unitL()}</div></div><span class="muted">›</span></button>`;}).join('')}</div><div class="hint">Числа на плашках у тренажёров этого зала. Развесовка действует для всех упражнений на этом тренажёре.</div>`;}
 ACT.stkOpen=p=>{const g=getSet(p.k);if(!g.s)return;const ee=exById(g.ex.exId)||{},c=stkCode(ee)||plCode(ee),gid=curGymId();if(!c||!gymOf(gid))return toast('Выберите зал у тренировки');UI.stack.push({key:'stk',g:gid,c});paint();};
 ACT.stkGym=p=>{UI.stack.push({key:'stk',g:p.g,c:p.c});paint();};
-SH.stk=s=>{const gym=S.gyms.find(x=>x.id===s.g);if(!gym)return{t:'Развесовка',b:''};if(onPlates(gym,s.c)&&s.mode!=='stack')return startSheet(gym,s);const v=gymStack(gym,s.c),at=`data-g="${s.g}" data-c="${s.c}"`;
-  return{t:'Развесовка',r:'',b:`<div class="card"><b>${EQ[s.c]}</b><div class="muted small" style="margin-top:4px">Зал «${esc(gym.name)}». Действует для всех упражнений на этом тренажёре.</div></div>
+SH.stk=s=>{const gym=S.gyms.find(x=>x.id===s.g);if(!gym)return{t:'Развесовка',b:''};if(onPlates(gym,s.c))return startSheet(gym,s);const v=gymStack(gym,s.c),at=`data-g="${s.g}" data-c="${s.c}"`;
+  return{t:'Развесовка',r:'',b:`<div class="card"><b>${EQ[s.c]}</b><div class="muted small" style="margin-top:4px">Зал «${esc(gym.name)}». Действует для всех упражнений на этом тренажёре.</div></div>${modeSeg(gym,s.c)}
   ${stkPresetCard(s.c)}<div class="card"><div class="sec" style="margin:0 0 8px">Ровный шаг</div><div class="row" style="gap:8px"><label class="field grow"><span>Первая, ${unitL()}</span><input type="number" step="any" inputmode="decimal" id="stkA" value="${v?v[0]:stepOf('mach')}"></label><label class="field grow"><span>Шаг</span><input type="number" step="any" inputmode="decimal" id="stkS" value="${v&&v.length>1?r2(v[1]-v[0]):stepOf('mach')}"></label><label class="field grow"><span>Плашек</span><input type="number" inputmode="numeric" id="stkN" value="${v?v.length:16}"></label></div><button class="btn tonal" style="width:100%" data-a="stkGen">Заполнить список</button></div>
   <div class="card"><label class="field"><span>Числа на плашках, как написано на тренажёре (через пробел)</span><textarea id="stkL" rows="3" placeholder="7 14 21 28 35 42 49 57 64">${v?v.join(' '):''}</textarea></label></div>
   <div class="stack"><button class="btn primary" data-a="stkSave" ${at}>Сохранить</button>${v?`<button class="btn" style="background:var(--fill)" data-a="stkReset" ${at}>Вернуть обычные</button>`:''}</div>`};};
@@ -1750,6 +1779,257 @@ function g7Vals(c){const x=G7[c],lb=isLb(),st=lb?x[4]:x[2],ad=[0].concat(lb?x[5]
 ACT.stkG7=(p,el)=>{$('#stkL').value=g7Vals(p.c).join(' ');document.querySelectorAll('.stkpre button').forEach(b=>b.classList.toggle('on',b===el));toast('Список заполнен, проверьте и нажмите «Сохранить»');};
 function stkPresetCard(c){const x=G7[c];return`<div class="card"><div class="sec" style="margin:0 0 8px">Готовые развесовки</div><div class="stkpre">${x?`<button data-a="stkG7" data-c="${c}" style="grid-column:span 2"><b>Matrix Ultra · ${x[0]}</b><small>${isLb()?'плашки по '+x[4]+' lb с довесками':'до '+fmtN(x[1]*x[2]+x[3][2])+' кг: плашки по '+fmtN(x[2])+' кг и довески +'+x[3].map(fmtN).join(' / ')}</small></button>`:''}${STK_PRESETS.map((p,i)=>`<button data-a="stkPreset" data-i="${i}"><b>${p.n}</b><small>${isLb()?'в фунтах':p.d}</small></button>`).join('')}</div><div class="muted small" style="margin-top:8px">Выберите похожую и сверьте с наклейкой: у одного бренда бывают разные модели и стеки. Первая плашка и промежуточные числа могут отличаться.</div></div>`;}
 ACT.stkPreset=(p,el)=>{const x=STK_PRESETS[+p.i];$('#stkL').value=(isLb()?x.lb:x.kg).join(' ');document.querySelectorAll('.stkpre button').forEach(b=>b.classList.toggle('on',b===el));toast('Список заполнен, проверьте и нажмите «Сохранить»');};
+/* ---- детальные мышцы: ключ -> [группа, название, где находится] ---- */
+const MUSC={
+chU:['chest','Верх груди','под ключицей'],
+chM:['chest','Середина груди','центральная часть большой грудной'],
+chL:['chest','Низ груди','нижний край большой грудной'],
+serr:['chest','Передняя зубчатая','на рёбрах под подмышкой'],
+lat:['back','Широчайшие','бока спины от подмышки до таза'],
+teres:['back','Большая круглая','у подмышки, над широчайшей'],
+trapU:['back','Верх трапеции','от шеи к плечу'],
+trapM:['back','Середина трапеции','между лопатками сверху'],
+trapL:['back','Низ трапеции','под лопатками, ближе к позвоночнику'],
+rhomb:['back','Ромбовидные','между лопаткой и позвоночником'],
+ext:['back','Разгибатели спины','вдоль позвоночника'],
+ql:['back','Квадратная мышца поясницы','глубоко по бокам поясницы'],
+dF:['shoulders','Передняя дельта','передняя часть плеча'],
+dS:['shoulders','Средняя дельта','боковая часть плеча'],
+dR:['shoulders','Задняя дельта','задняя часть плеча'],
+cuff:['shoulders','Вращательная манжета','глубоко вокруг плечевого сустава'],
+biL:['arms','Бицепс, длинная головка','наружная часть бицепса'],
+biS:['arms','Бицепс, короткая головка','внутренняя часть бицепса'],
+brach:['arms','Плечевая мышца','под бицепсом'],
+brr:['arms','Плечелучевая','верх предплечья со стороны большого пальца'],
+trL:['arms','Трицепс, длинная головка','задняя внутренняя часть руки'],
+trLat:['arms','Трицепс, латеральная головка','задняя наружная часть руки'],
+trMed:['arms','Трицепс, медиальная головка','над локтем сзади'],
+fFl:['arms','Сгибатели кисти','внутренняя сторона предплечья'],
+fEx:['arms','Разгибатели кисти','наружная сторона предплечья'],
+rect:['legs','Прямая мышца бедра','по центру передней части бедра'],
+vLat:['legs','Латеральная широкая','наружная часть квадрицепса'],
+vMed:['legs','Медиальная широкая','«капля» над коленом с внутренней стороны'],
+hB:['legs','Двуглавая мышца бедра','задняя наружная часть бедра'],
+hS:['legs','Полусухожильная и полуперепончатая','задняя внутренняя часть бедра'],
+add:['legs','Приводящие','внутренняя часть бедра'],
+hipF:['legs','Сгибатели бедра','спереди в паховой складке'],
+gas:['legs','Икроножная','верхняя, видимая часть икры'],
+sol:['legs','Камбаловидная','глубже и ниже икроножной'],
+tib:['legs','Передняя большеберцовая','спереди голени'],
+gMax:['glutes','Большая ягодичная','основной объём ягодицы'],
+gMed:['glutes','Средняя ягодичная','верхне-боковая часть ягодицы'],
+gMin:['glutes','Малая ягодичная','глубоко под средней'],
+absR:['core','Прямая мышца живота','«кубики» по центру живота'],
+obl:['core','Косые мышцы живота','бока живота'],
+tva:['core','Поперечная мышца живота','глубокий «корсет»']
+};
+/* первое совпадение по названию: [шаблон, основные, помогают] */
+const MUSR=[
+[/тыльное сгибание/i,'tib',''],
+[/подъём на носки сидя/i,'sol','gas'],
+[/носки|скакалк|звёздочка/i,'gas','sol'],
+[/шраги/i,'trapU','trapM fFl'],
+[/наружная ротация/i,'cuff','dR'],
+[/y-t-w/i,'trapL dR','trapM rhomb cuff'],
+[/каната к лицу/i,'dR trapM','rhomb cuff trapL biL'],
+[/обратная разводка|разводка в наклоне/i,'dR','rhomb trapM'],
+[/подъём гантелей перед/i,'dF','chU serr'],
+[/махи (гантелями в стороны|в сторону)/i,'dS','trapU dF'],
+[/махи гирей/i,'gMax hB hS','ext dF absR fFl'],
+[/тяга штанги к подбородку/i,'dS trapU','dF biL brach'],
+[/швунг/i,'dF dS','trLat rect gMax trapU absR'],
+[/канаты волнами/i,'dF dS','absR fFl obl'],
+[/стойка лягушка/i,'dF serr','trMed absR fFl'],
+[/стойк|заход в стойку|хождение по стене|касания плеч в стойке/i,'dF dS serr','trLat trapU absR fFl'],
+[/жим гантели с ротацией из положения/i,'dF dS','obl trLat trapU'],
+[/пике/i,'dF dS','trLat trL trapU serr'],
+[/жим.*(стоя|сидя|арнольд|для плеч|из-за головы в машине)|жим арнольда/i,'dF dS','trLat trL trapU serr'],
+[/французский|из-за головы|разгибания лёжа с/i,'trL','trLat trMed'],
+[/жим узким|отжимания узким|алмазн|от скамьи/i,'trLat trMed','trL chM dF'],
+[/брусьях в тренажёре/i,'trLat trMed','trL chL'],
+[/отведение руки назад/i,'trL trLat','trMed dR'],
+[/разгибания (на блоке|рук)/i,'trLat trMed','trL'],
+[/подъём запястий/i,'fFl',''],
+[/обратные сгибания/i,'brr fEx','brach'],
+[/зоттман/i,'biL biS brr','brach fEx'],
+[/молотки/i,'brach brr','biL'],
+[/скотта|концентр/i,'biS','brach biL'],
+[/сгибания на наклонной/i,'biL','biS brach'],
+[/сгибания (рук|на блоке)/i,'biL biS','brach brr'],
+[/пуловер с гантелью/i,'chM lat','serr trL'],
+[/пуловер/i,'lat teres','trL chL'],
+[/подтягивания обратным/i,'lat biL biS','teres brach trapL'],
+[/верхнего блока обратным/i,'lat','biL biS teres rhomb'],
+[/выход силой/i,'lat trLat','chL biL dF absR'],
+[/австралийск|тяга в петлях trx/i,'lat rhomb trapM','dR biL absR'],
+[/подтягивания широким/i,'lat teres','biL trapL rhomb'],
+[/подтягивания|верхнего блока|вертикальная тяга/i,'lat teres','biL brach trapL rhomb'],
+[/тяга под столом/i,'lat rhomb trapM','dR biL absR'],
+[/тяга штанги обратным/i,'lat','biL rhomb trapM dR ext'],
+[/т-грифа|горизонтальная тяга/i,'rhomb trapM lat','dR biL teres'],
+[/пендли|тяга штанги в наклоне|гантелей в наклоне двумя/i,'lat rhomb trapM','dR biL ext teres'],
+[/тяга гантели в наклоне|тяга блока к поясу/i,'lat rhomb','trapM dR biL teres'],
+[/берпи с тягой/i,'rect lat','gMax absR rhomb biL'],
+[/становая тяга сумо/i,'gMax add ext','hB hS vMed trapU fFl'],
+[/трэп-гриф/i,'gMax rect vLat','hB ext trapU fFl'],
+[/становая тяга/i,'gMax hB hS ext','vLat trapU lat fFl'],
+[/джефферсона/i,'ext','hB hS ql'],
+[/разгибания спины/i,'ext','gMax ql'],
+[/обратная (гипер|экстензия)/i,'gMax','hB hS ext'],
+[/гиперэкстензия/i,'ext gMax','hB hS'],
+[/супермен/i,'ext','gMax trapL dR'],
+[/доброе утро|гуд-морнинг/i,'hB hS','gMax ext add'],
+[/румынская тяга на одной/i,'hB hS gMax','gMed ext obl'],
+[/румынская/i,'hB hS','gMax ext add fFl'],
+[/сплит-наклон/i,'hB hS','gMax dF ext'],
+[/нордические сгибания/i,'hB hS','gas gMax'],
+[/сгибани.* ног/i,'hB hS','gas'],
+[/протяжк/i,'gMax','hB hS ext'],
+[/лучник/i,'chM','trLat dF serr absR'],
+[/псевдо-планш/i,'dF chU','serr trMed absR fFl'],
+[/индийск/i,'chU dF','trLat serr ext'],
+[/с ногами на скамье/i,'chU','dF trLat serr absR'],
+[/отжимания широким/i,'chM','dF serr trLat'],
+[/спайдермен/i,'chM','trLat dF obl hipF'],
+[/отжимания на брусьях/i,'chL trLat','trMed trL dF'],
+[/кольцах|отжимания в петлях/i,'chM','trLat dF serr absR tva'],
+[/отжимания/i,'chM','trLat trMed dF serr absR'],
+[/лёжа на боку с ротацией/i,'chM','dF trLat obl'],
+[/наклонной скамье/i,'chU','dF trLat chM'],
+[/обратным наклоном/i,'chL','trLat chM dF'],
+[/бабочка|разводка гантелей/i,'chM','chU dF'],
+[/снизу вверх/i,'chU','dF serr'],
+[/сведение рук в кроссовере/i,'chM chL','dF serr'],
+[/жим (штанги лёжа|гантелей лёжа|лёжа|в тренажёре от груди)/i,'chM','chU chL dF trLat trL'],
+[/приведен/i,'add',''],
+[/отведение ноги в сторону|разведение ног|на боку|ракушк|гидрант|боковые шаги/i,'gMed gMin',''],
+[/приседания с резинкой/i,'gMax gMed','rect vLat vMed'],
+[/мост.*(петл|лягушк)|лягушка лёжа/i,'gMax gMed','hB'],
+[/мост с длинным/i,'gMax hB hS','ext'],
+[/мост.*одной|поочерёдным|таза на одной/i,'gMax','gMed hB hS obl'],
+[/мост/i,'gMax','hB hS add ext'],
+[/ослиные|отведение ноги/i,'gMax','gMed hB'],
+[/реверанс/i,'gMax gMed','rect vMed add'],
+[/боковые выпады|казачьи/i,'add gMax','rect vMed gMed'],
+[/сумо/i,'add gMax','vMed vLat rect'],
+[/разгибани.* (ног|ноги|колена)/i,'rect vLat vMed',''],
+[/сисси|обратные нордические/i,'rect','vLat vMed absR'],
+[/фронтальные/i,'rect vLat vMed','gMax absR ext'],
+[/гоблет/i,'vLat vMed rect','gMax add absR'],
+[/гакк|приседания в машине смита|у стены|приседание у стены/i,'vLat vMed rect','gMax'],
+[/жим ногами/i,'vLat vMed','gMax add rect'],
+[/пистолет|креветк|полуприсед на одной/i,'vLat vMed gMax','gMed rect absR'],
+[/болгарск/i,'vLat vMed gMax','rect gMed add'],
+[/зашагивания/i,'gMax vLat','vMed gMed gas'],
+[/выпад|конькоб/i,'vLat gMax','vMed rect gMed hB'],
+[/прыжки на тумбу|с прыжком/i,'vLat vMed gMax','gas rect'],
+[/толкание саней/i,'vLat gMax gas','vMed absR dF'],
+[/высоким подъёмом колен/i,'hipF','rect gas absR'],
+[/медвежья походка/i,'rect absR','dF serr tva'],
+[/берпи/i,'rect vLat gMax','chM trLat absR gas'],
+[/присед/i,'vLat vMed gMax','rect add ext'],
+[/бросок медбола/i,'absR obl','lat trL tva'],
+[/паллоф/i,'obl tva','absR'],
+[/дровосек|ротация корпуса|русские/i,'obl','absR tva'],
+[/велосипед/i,'obl absR','hipF'],
+[/боковая планка/i,'obl ql','tva gMed'],
+[/обратная планка/i,'ext gMax','hB dR trL'],
+[/бёрд-дог/i,'tva ext','gMax absR'],
+[/мёртвый жук/i,'tva absR','hipF obl'],
+[/лодочка/i,'absR tva','hipF'],
+[/ролик|гусениц/i,'absR','tva lat obl serr'],
+[/скалолаз/i,'absR hipF','obl dF tva'],
+[/касанием плеч|гантелью|переходы|медведя/i,'tva obl','absR dF trLat'],
+[/планк/i,'tva absR','obl gMax serr'],
+[/подъём (ног|коленей)|уголок|ножницы|v-подъ|обратные скручивания/i,'absR hipF','obl tva rect'],
+[/скручивани|пресс/i,'absR','obl']
+];
+const MUSFB={chest:['chM','dF trLat'],lats:['lat','rhomb biL'],lowback:['ext','gMax'],shoulders:['dS','dF'],biceps:['biL biS','brach'],triceps:['trLat trMed','trL'],forearms:['fFl',''],quads:['vLat vMed','rect'],hams:['hB hS','gMax'],glutes:['gMax','gMed'],calves:['gas','sol'],abs:['absR','obl']};
+function musOf(e){const sp=s=>s?s.split(' '):[];if(!e.custom)for(const[r,p,s]of MUSR)if(r.test(e.name))return{p:sp(p),s:sp(s)};const f=MUSFB[e.sub]||['',''];return{p:sp(f[0]),s:sp(f[1])};}
+function musAgg(D,from){const o={};D.workouts.forEach(w=>{if(w.type==='activity'||w.date<from)return;(w.exercises||[]).forEach(ex=>{const e=exById(ex.exId,D);if(!e)return;const n=ex.sets.filter(s=>(s.done||w.tpl)&&!s.warm).length;if(!n)return;const m=musOf(e);m.p.forEach(k=>o[k]=(o[k]||0)+n);m.s.forEach(k=>o[k]=(o[k]||0)+n*.5);});});return o;}
+function musBlock(e){const m=musOf(e);const row=(k,main)=>`<div class="musr ${main?'p':''}"><i style="background:${BIG[MUSC[k][0]].c}"></i><div><b>${MUSC[k][1]}</b><span>${MUSC[k][2]}</span></div></div>`;
+  if(!m.p.length)return'';return`<div class="sec">Какие мышцы работают</div><div class="card"><div class="mush">Основная нагрузка</div>${m.p.map(k=>row(k,1)).join('')}${m.s.length?`<div class="mush" style="margin-top:12px">Помогают</div>${m.s.map(k=>row(k,0)).join('')}`:''}</div>`;}
+UI.mOpen=UI.mOpen||{};
+ACT.musT=p=>{UI.mOpen[p.g]=!UI.mOpen[p.g];paint();};
+groupsLoad=function(D,from,metric){const a=agg(D,from),all=agg(D,''),ms=musAgg(D,from);const val=o=>o?(metric==='sets'?o.sets:o.ton):0;const fmtV=v=>metric==='sets'?String(v):Math.round(toD(v)).toLocaleString('ru-RU');
+  const mx=Math.max(1,...Object.values(a.big).map(val)),mmx=Math.max(1,...Object.values(ms));let h='';
+  Object.keys(BIG).forEach(g=>{const o=a.big[g],v=val(o),days=all.big[g]?dayDiff(ld(),all.big[g].last):null,op=UI.mOpen[g];
+    h+=`<button class="mrow mbtn" data-a="musT" data-g="${g}" aria-expanded="${!!op}"><span>${BIG[g].n}<em class="${op?'op':''}">›</em></span><div class="track"><i style="width:${v/mx*100}%;background:${BIG[g].c}"></i></div><span class="v">${v?fmtV(v):'—'}</span>${!v?`<div class="nz">${days===null?'ещё не тренировались':'не тренировались '+days+' дн.'}</div>`:v/mx<0.35?`<div class="nz">мало</div>`:''}</button>`;
+    if(op)h+=`<div class="musl">${Object.keys(MUSC).filter(k=>MUSC[k][0]===g).sort((x,y)=>(ms[y]||0)-(ms[x]||0)).map(k=>{const n=ms[k]||0;return`<div class="musi ${n?'':'z'}"><div class="t"><span>${MUSC[k][1]}</span><b>${n?String(Math.round(n*10)/10).replace('.',','):'—'}</b></div><div class="track"><i style="width:${n/mmx*100}%;background:${BIG[g].c}"></i></div><small>${MUSC[k][2]}</small></div>`;}).join('')}<div class="musn">Подходы за период: целый, если мышца основная, и половина, если помогает.</div></div>`;
+  });return h+'<div class="muted small" style="margin-top:8px">Нажмите на группу, чтобы увидеть отдельные мышцы.</div>';};
+/* ---- подробные инструкции по типу движения: s подготовка, m шаги, b дыхание, f ощущения, e ошибки ---- */
+const HOWF={
+bench:{s:['Лягте так, чтобы голова, лопатки и таз лежали на скамье, стопы плотно на полу.','Сведите лопатки и опустите плечи вниз, от ушей. Это положение держите весь подход.','Запястья прямые, предплечья в нижней точке вертикальны.'],m:['Снимите вес и выведите его над плечевыми суставами.','Опускайте 2–3 секунды к груди, локти под углом 45–60° к корпусу.','Коснитесь груди или остановитесь чуть выше, без отскока.','Выжмите вверх за 1–2 секунды, упираясь стопами в пол.'],b:'Вдох на опускании, выдох на жиме.',f:'Растяжение груди внизу и напряжение груди при жиме. Если горят только плечи, сильнее сведите лопатки.',e:['Локти разведены под 90°: перегружаются плечи.','Таз отрывается от скамьи.','Вес отбивается от груди.','Запястья заломлены назад.']},
+fly:{s:['Лопатки сведены и прижаты к скамье или спинке, плечи опущены.','Согните локти на 15–30° и зафиксируйте этот угол.','Начните с веса заметно меньше, чем в жиме.'],m:['Разведите руки по широкой дуге до комфортного растяжения груди, 2–3 секунды.','Не уводите локти за линию корпуса.','Сведите руки по той же дуге, как будто обнимаете дерево.','Сожмите грудь на секунду в конечной точке.'],b:'Вдох на разведении, выдох на сведении.',f:'Растяжение, а затем сжатие груди. Боли спереди в плече быть не должно.',e:['Локти сгибаются и разгибаются: получается жим.','Слишком глубокое разведение.','Плечи уходят вперёд в конечной точке.']},
+pushup:{s:['Ладони чуть шире плеч (если в упражнении не сказано иначе), пальцы расставлены.','Напрягите живот и ягодицы, тело в одну линию.','Шея продолжает позвоночник, взгляд в пол перед ладонями.'],m:['Согните локти и опускайтесь всем корпусом сразу, 2 секунды.','Локти идут назад и в стороны под 30–45°.','Дойдите до глубины, где линия тела ещё сохраняется.','Оттолкните пол и вернитесь, в конце раздвиньте лопатки.'],b:'Вдох вниз, выдох вверх.',f:'Грудь, трицепсы и напряжённый живот.',e:['Провисает поясница или задирается таз.','Голова тянется к полу раньше груди.','Локти разъезжаются в стороны под 90°.','Если не держите линию тела, возьмите опору повыше или вариант с колен.']},
+dip:{s:['Упритесь ладонями, плечи опущены, грудная клетка раскрыта.','Для акцента на трицепс корпус вертикально, для груди чуть наклоните вперёд.'],m:['Сгибайте локти, опускаясь 2–3 секунды.','Остановитесь примерно на 90° в локтях или раньше, если тянет плечо.','Выжмитесь до почти прямых рук, не поднимая плечи к ушам.'],b:'Вдох вниз, выдох вверх.',f:'Трицепсы, низ груди.',e:['Слишком глубоко: перегружается передняя часть плеча.','Плечи поджимаются к ушам.','Рывок ногами или корпусом.']},
+pull:{s:['Возьмитесь, вытяните руки, корпус собран, рёбра не выпячены.','Сначала опустите лопатки вниз, ещё не сгибая руки: так включается спина.'],m:['Тяните локтями вниз к рёбрам, кисти работают как крючки.','Ведите грудь навстречу перекладине или рукояти до уровня верха груди.','Задержитесь на секунду.','Вернитесь за 2–3 секунды до почти прямых рук.'],b:'Выдох на тяге, вдох на возврате.',f:'Напряжение по бокам спины от подмышки вниз. Если забиваются бицепсы и предплечья, думайте про локти, а не про кисти.',e:['Тяга за голову.','Раскачивание или сильное отклонение назад.','Плечи остаются у ушей.','Короткая амплитуда без растяжения.']},
+row:{s:['Спина нейтральная, живот напряжён. В наклоне движение идёт от тазобедренных суставов.','Руки вытянуты, плечи опущены, шея длинная.'],m:['Начните с движения лопатки назад, к позвоночнику.','Тяните локоть назад вдоль корпуса, рукоять или вес к низу рёбер или поясу.','Задержитесь на секунду со сведёнными лопатками.','Вернитесь за 2–3 секунды, дав лопаткам разойтись.'],b:'Выдох на тяге, вдох на возврате.',f:'Середина спины и широчайшие.',e:['Подмахивание корпусом.','Округлённая поясница.','Тяга бицепсом без движения лопаток.','Плечи заваливаются вперёд в верхней точке.']},
+rear:{s:['Возьмите лёгкий вес: мышцы здесь маленькие.','Локти слегка согнуты, плечи опущены от ушей.'],m:['Ведите локти в стороны и назад по дуге.','Остановитесь на линии спины.','Пауза секунду.','Возвращайте 2–3 секунды, не бросая вес.'],b:'Выдох на разведении, вдох на возврате.',f:'Задняя часть плеча и область между лопатками.',e:['Тяжёлый вес и рывки.','Подъём плеч к ушам.','Движение поясницей или корпусом.']},
+cuff:{s:['Очень лёгкий вес, 0,5–3 кг.','Локоть согнут на 90° и зафиксирован.'],m:['Медленно разверните плечо наружу, двигается только предплечье.','Остановитесь до того, как поедет лопатка или корпус.','Вернитесь за 3 секунды.'],b:'Дышите ровно, без задержек.',f:'Лёгкая работа глубоко сзади в плече. Боли быть не должно.',e:['Большой вес.','Локоть гуляет.','Рывки.']},
+pullover:{s:['Локти слегка согнуты и зафиксированы, рёбра опущены, живот напряжён.','Начните с лёгкого веса и проверьте, что плечу комфортно в верхней точке.'],m:['Ведите руки по дуге, движение идёт из плечевого сустава.','Дойдите до растяжения по бокам корпуса.','Верните по той же дуге, прижимая локти к корпусу.'],b:'Вдох на растяжении, выдох на усилии.',f:'Широчайшие, растяжение под подмышками.',e:['Локти сгибаются: работает трицепс.','Прогиб в пояснице.','Амплитуда через боль в плече.']},
+deadlift:{s:['Вес над серединой стопы, близко к голеням.','Отведите таз назад, возьмитесь, спина прямая, плечи над грифом или чуть впереди.','Наберите воздух в живот и напрягите корпус, как перед ударом.','«Выберите слабину»: слегка потяните вес вверх, пока он ещё на полу.'],m:['Толкайте пол ногами, грудь и таз поднимаются одновременно.','Вес идёт вплотную к ногам.','Вверху выпрямитесь и сожмите ягодицы, без отклонения назад.','Опускайте: сначала таз назад, после коленей сгибайте ноги.'],b:'Вдох и напряжение корпуса внизу, выдох после подъёма.',f:'Ягодицы, задняя поверхность бедра, вся спина держит положение.',e:['Округляется поясница.','Таз взлетает раньше груди.','Вес уходит от ног.','Переразгибание назад в верхней точке.']},
+hinge:{s:['Ноги на ширине таза, колени слегка согнуты, и этот угол почти не меняется.','Спина прямая от макушки до копчика, лопатки собраны.'],m:['Отводите таз назад, как будто закрываете им дверь.','Корпус наклоняется сам, вес идёт вдоль ног.','Остановитесь, когда сильно натянулась задняя поверхность бедра или спина готова округлиться.','Подайте таз вперёд и выпрямитесь, сжимая ягодицы.'],b:'Вдох вниз, выдох вверх.',f:'Растяжение под ягодицей и по задней части бедра. Если работает в основном поясница, уменьшите глубину и вес.',e:['Движение превращается в присед.','Округлённая спина.','Голова задрана.','Рывок поясницей на подъёме.']},
+swing:{s:['Гиря на полу чуть впереди, стопы шире плеч.','Спина прямая, хват двумя руками.'],m:['Заведите гирю назад между бёдер, таз назад.','Резко подайте таз вперёд: гиря взлетает от этого толчка до уровня груди.','Вверху тело прямое, ягодицы и живот жёсткие.','Дайте гире упасть и встретьте её движением таза назад.'],b:'Короткий резкий выдох вверху, вдох на замахе.',f:'Ягодицы и задняя поверхность бедра, руки почти отдыхают.',e:['Подъём руками.','Присед вместо наклона.','Отклонение назад в верхней точке.']},
+hyper:{s:['Отрегулируйте опору так, чтобы тазобедренные суставы свободно сгибались.','Руки у груди, шея в линию со спиной.'],m:['Опускайтесь 2–3 секунды.','Поднимайтесь до прямой линии тела и не выше.','Задержитесь на секунду.'],b:'Вдох вниз, выдох вверх.',f:'Поясница, ягодицы, задняя поверхность бедра.',e:['Переразгибание вверху.','Рывки и раскачивание.','Вес добавлен раньше, чем освоена амплитуда.']},
+ohp:{s:['Напрягите ягодицы и живот, рёбра опущены.','Локти под грифом или гантелями, чуть впереди корпуса.'],m:['Выжимайте вверх, слегка убирая голову с траектории.','Вверху руки у ушей, вес над плечами и серединой стопы.','Опускайте 2 секунды до уровня подбородка или плеч.'],b:'Вдох внизу, выдох на жиме.',f:'Передняя и боковая часть плеча, трицепс.',e:['Прогиб в пояснице.','Локти уходят далеко в стороны.','Вес уходит вперёд от тела.']},
+raise:{s:['Лёгкий вес, локти слегка согнуты.','Плечи опущены от ушей, корпус неподвижен.'],m:['Поднимайте руку от плеча, ведёт локоть, а не кисть.','Остановитесь примерно на уровне плеч.','Пауза полсекунды.','Опускайте 2–3 секунды.'],b:'Выдох вверх, вдох вниз.',f:'Жжение в плече: передняя часть при подъёме перед собой, боковая при подъёме в сторону.',e:['Раскачивание корпусом.','Плечи ползут к ушам: включается трапеция.','Кисти выше локтей.']},
+upright:{s:['Хват чуть шире обычного, вес у бёдер, плечи опущены.'],m:['Ведите локти вверх и в стороны, гриф вдоль тела.','Остановитесь на уровне низа груди.','Опускайте 2–3 секунды.'],b:'Выдох вверх, вдох вниз.',f:'Боковая дельта и верх трапеции.',e:['Подъём до подбородка через дискомфорт в плече.','Узкий хват.','Рывок корпусом. Если щиплет в плече, замените на махи в стороны.']},
+shrug:{s:['Вес в прямых руках, голова прямо.'],m:['Поднимите плечи строго вверх, к ушам.','Задержитесь на 1–2 секунды.','Опустите медленно до полного растяжения.'],b:'Выдох вверх, вдох вниз.',f:'Верх трапеции, между шеей и плечом.',e:['Круговые движения плечами.','Сгибание локтей.','Голова тянется вперёд.']},
+curl:{s:['Локти у корпуса (или на опоре) и остаются на месте весь подход.','Плечи опущены, запястья прямые.'],m:['Сгибайте руку за 1–2 секунды.','Вверху сожмите мышцу на секунду.','Опускайте 2–3 секунды почти до прямой руки.'],b:'Выдох на сгибании, вдох на опускании.',f:'Передняя поверхность руки. Обычным хватом больше бицепс, нейтральным и верхним больше плечевая и предплечье.',e:['Раскачивание корпусом.','Локти уезжают вперёд.','Короткая амплитуда.','Заломленные запястья.']},
+triext:{s:['Плечо (от локтя до плечевого сустава) зафиксировано.','Живот напряжён, рёбра опущены.'],m:['Разгибайте руку в локте до почти прямой.','Сожмите трицепс на секунду.','Возвращайте 2–3 секунды до угла в локте 90° или глубже, если комфортно.'],b:'Выдох на разгибании, вдох на возврате.',f:'Задняя поверхность руки. Когда руки над головой, больше растягивается длинная головка.',e:['Локти расходятся в стороны.','Двигается всё плечо.','Слишком большой вес и боль в локте.']},
+wrist:{s:['Предплечье лежит на опоре, кисть свисает за край.'],m:['Поднимите кисть до конца амплитуды.','Задержитесь на секунду.','Опустите за 2–3 секунды.'],b:'Дышите ровно.',f:'Жжение в предплечье.',e:['Предплечье отрывается от опоры.','Большой вес.']},
+squat:{s:['Стопы на ширине плеч или чуть шире, носки развёрнуты на 15–30°.','Вес распределён по всей стопе: пятка, основание большого пальца и мизинца.','Вдох в живот, корпус жёсткий.'],m:['Начните одновременно отводить таз назад и сгибать колени.','Колени идут по направлению носков.','Опускайтесь 2–3 секунды до параллели бёдер с полом или до глубины, где спина остаётся прямой.','Толкайте пол и вставайте, грудь и таз поднимаются вместе.'],b:'Вдох перед опусканием, выдох после самой тяжёлой части подъёма.',f:'Передняя поверхность бедра и ягодицы.',e:['Колени заваливаются внутрь.','Пятки отрываются.','Поясница округляется внизу.','Таз поднимается раньше корпуса.']},
+jump:{s:['Размяться 5–10 минут, поверхность нескользкая.','Сначала освойте то же движение без прыжка.'],m:['Неглубоко присядьте, руки назад.','Оттолкнитесь всей стопой, помогая руками.','Приземлитесь тихо: с носка на всю стопу, колени и таз сгибаются.','Зафиксируйте равновесие перед следующим повтором.'],b:'Выдох на прыжке, вдох на приземлении или между повторами.',f:'Ноги работают пружинисто, дыхание учащается.',e:['Жёсткое приземление на прямые ноги.','Колени внутрь.','Продолжение на усталости, когда техника развалилась. При боли в коленях или тазовом дне замените на вариант без прыжка.']},
+legpress:{s:['Таз и поясница прижаты к спинке.','Стопы на платформе на ширине плеч. Выше — больше ягодицы, ниже — больше квадрицепс.'],m:['Снимите фиксаторы.','Опускайте платформу 2–3 секунды, пока таз остаётся прижат.','Выжмите через середину стопы и пятку.','Вверху оставьте колени чуть согнутыми.','В конце подхода верните фиксаторы.'],b:'Вдох на опускании, выдох на жиме.',f:'Квадрицепс и ягодицы.',e:['Колени выпрямлены в замок.','Таз подкручивается и отрывается внизу.','Колени внутрь.','Руки давят на колени.']},
+lunge:{s:['Стойка на ширине таза, как на двух рельсах, а не на одной линии.','Корпус собран. Больше наклона вперёд — больше ягодица.'],m:['Сделайте шаг или встаньте в исходную разножку.','Опускайтесь вниз 2 секунды, вес на передней (рабочей) ноге.','Переднее колено идёт по носку.','Толкайте пол передней стопой и вернитесь.','Закончите все повторы или чередуйте ноги по описанию.'],b:'Вдох вниз, выдох вверх.',f:'Ягодица и передняя поверхность бедра рабочей ноги.',e:['Шаг «по канату» и потеря равновесия.','Колено внутрь.','Толчок задней ногой.','Если шатает, держитесь рукой за опору.']},
+stepup:{s:['Опора устойчивая, высотой до колена или ниже.','Поставьте на неё всю стопу рабочей ноги.'],m:['Наклоните корпус чуть вперёд и перенесите вес на верхнюю ногу.','Поднимитесь за счёт неё, нижняя только догоняет.','Вверху выпрямите таз.','Спускайтесь 2–3 секунды.'],b:'Выдох вверх, вдох вниз.',f:'Ягодица и квадрицепс верхней ноги.',e:['Отталкивание нижней ногой.','Колено внутрь.','Слишком высокая опора.']},
+legext:{s:['Ось тренажёра напротив коленного сустава.','Валик чуть выше стопы, спина и таз прижаты.'],m:['Разогните ногу за 1–2 секунды.','Задержитесь на секунду, напрягая квадрицепс.','Опускайте 2–3 секунды, не бросая плашки.'],b:'Выдох на разгибании, вдох на возврате.',f:'Передняя поверхность бедра.',e:['Рывок.','Таз отрывается от сиденья.','Боль в колене: уменьшите вес и амплитуду.']},
+legcurl:{s:['Ось тренажёра напротив колена, валик чуть выше пятки.','Таз зафиксирован.'],m:['Согните ногу, ведя пятку к ягодице.','Пауза секунду.','Разгибайте 2–3 секунды почти до конца.'],b:'Выдох на сгибании, вдох на возврате.',f:'Задняя поверхность бедра.',e:['Таз поднимается, поясница прогибается.','Рывки.','Короткая амплитуда.']},
+bridge:{s:['Стопы так, чтобы в верхней точке голени были вертикальны.','Подбородок слегка прижат, рёбра опущены, таз чуть подкручен.'],m:['Толкайте пол пятками и поднимайте таз ягодицами.','Вверху прямая линия от плеч до коленей.','Сожмите ягодицы на 1–2 секунды.','Опуститесь за 2 секунды.'],b:'Выдох вверх, вдох вниз.',f:'Ягодицы. Если работает задняя поверхность бедра, подвиньте стопы ближе, если квадрицепс — дальше.',e:['Подъём за счёт прогиба в пояснице.','Колени внутрь.','Упор на носки.']},
+kick:{s:['Найдите устойчивую опору, корпус чуть наклонён вперёд.','Живот напряжён, таз смотрит в пол или строго вперёд.'],m:['Ведите ногу назад от тазобедренного сустава.','Остановитесь, когда поясница готова прогнуться.','Сожмите ягодицу на секунду.','Верните ногу за 2 секунды.'],b:'Выдох на отведении, вдох на возврате.',f:'Ягодица рабочей ноги.',e:['Прогиб в пояснице.','Разворот таза.','Мах по инерции.']},
+abd:{s:['Корпус и таз зафиксированы.','Начните с лёгкого сопротивления.'],m:['Ведите колено или ногу в сторону от средней линии.','Остановитесь до того, как поедет таз.','Пауза секунду.','Вернитесь за 2–3 секунды, сохраняя натяжение.'],b:'Выдох на отведении, вдох на возврате.',f:'Верхне-боковая часть ягодицы.',e:['Таз откатывается назад.','Помощь корпусом.','Носок смотрит вверх: работу забирает перед бедра.']},
+add:{s:['Таз прижат, корпус прямой.','Начните с малой амплитуды и лёгкого веса.'],m:['Ведите ногу или колени к средней линии.','Пауза секунду.','Возвращайте 2–3 секунды до комфортного растяжения.'],b:'Выдох на сведении, вдох на возврате.',f:'Внутренняя поверхность бедра.',e:['Рывки.','Слишком широкое разведение на старте.','Помощь корпусом.']},
+calf:{s:['Опора под передней частью стопы, пятки свободны.','Держитесь для равновесия.'],m:['Опустите пятки до растяжения, 2 секунды.','Поднимитесь на носки максимально высоко.','Пауза вверху 1–2 секунды.'],b:'Выдох вверх, вдох вниз.',f:'Икры. С прямым коленом больше икроножная, с согнутым — камбаловидная.',e:['Пружинящие полуповторы.','Стопа заваливается наружу.']},
+tib:{s:['Спина у стены, стопы на шаг вперёд, ноги почти прямые.'],m:['Поднимите носки к себе, пятки на полу.','Пауза секунду.','Опустите за 2 секунды.'],b:'Дышите ровно.',f:'Жжение спереди голени.',e:['Сгибание коленей.','Помощь тазом.']},
+crunch:{s:['Поясница в контакте с полом или опорой.','Подбородок на расстоянии кулака от груди, руки не тянут шею.'],m:['На выдохе подтяните рёбра к тазу.','Оторвите лопатки, скручивая позвоночник.','Пауза секунду.','Возвращайтесь 2–3 секунды.'],b:'Полный выдох на скручивании, вдох на возврате.',f:'Живот по центру.',e:['Тяга руками за голову.','Подъём прямой спиной за счёт сгибателей бедра.','Рывки.']},
+legraise:{s:['Прижмите поясницу к полу или, в висе, опустите плечи и напрягите корпус.','Начните с согнутых коленей: так легче.'],m:['Поднимайте ноги, в конце подкрутите таз к рёбрам.','Пауза секунду.','Опускайте 2–3 секунды, пока можете удержать поясницу.'],b:'Выдох вверх, вдох вниз.',f:'Низ живота и сгибатели бедра.',e:['Поясница прогибается.','Раскачивание.','Ноги падают без контроля.']},
+plank:{s:['Локти или ладони под плечами.','Подкрутите таз, напрягите живот и ягодицы, оттолкните пол руками.'],m:['Держите прямую линию от головы до опоры.','Если в упражнении есть движение, выполняйте его медленно, не давая тазу качаться.','Закончите подход, как только поясница начала провисать.'],b:'Дышите ровно, короткими циклами, без задержки.',f:'Живот по кругу, как корсет.',e:['Провисает поясница.','Таз задран вверх.','Задержка дыхания.','Голова падает.']},
+stab:{s:['Примите исходное положение, поясница нейтральна.','Выдохните и слегка напрягите живот, как перед кашлем.'],m:['Двигайте руками или ногами медленно, 2–3 секунды в одну сторону.','Корпус и таз остаются неподвижны, в этом и задача.','Пауза секунду в дальней точке.','Вернитесь и смените сторону.'],b:'Выдох на движении от себя, вдох на возврате.',f:'Глубокое напряжение живота.',e:['Прогиб в пояснице.','Разворот таза.','Слишком быстрый темп.']},
+rotate:{s:['Таз и стопы устойчивы, спина длинная.','Лёгкий вес для начала.'],m:['Поворачивайте грудную клетку, руки идут за ней.','Дойдите до комфортной амплитуды.','Вернитесь, сопротивляясь весу, 2 секунды.'],b:'Выдох на повороте, вдох на возврате.',f:'Бока живота.',e:['Двигаются только руки.','Скручивание округлённой поясницы.','Рывки с большим весом.']},
+handstand:{s:['Разомните запястья и плечи 5 минут.','Освободите место вокруг и заранее отработайте безопасный выход.','Ладони на ширине плеч, пальцы широко.'],m:['Оттолкните пол, плечи идут к ушам.','Рёбра и таз собраны, живот и ягодицы напряжены.','Баланс ловите пальцами: давите ими в пол, если заваливает вперёд.','Спускайтесь, пока ещё есть силы.'],b:'Дышите ровно через нос.',f:'Плечи, предплечья, корпус.',e:['Прогиб «бананом».','Согнутые локти.','Работа до отказа. При высоком давлении, проблемах с глазами или шеей стойки лучше не делать.']},
+cardio:{s:['Разминка 5 минут.','Начните с интервалов 20 секунд работы и 40 секунд отдыха.'],m:['Держите корпус собранным, плечи свободными.','Двигайтесь в темпе, который можете сохранить весь интервал.','Когда техника портится, снизьте темп.'],b:'Ритмичное дыхание, без задержек.',f:'Учащённый пульс, можете говорить короткими фразами.',e:['Слишком быстрый старт.','Поднятые плечи.','Жёсткие приземления.']}
+};
+const HOWR=[
+[/ослиные/i,'kick'],[/кроссовер снизу/i,'fly'],[/австралийск/i,'row'],
+[/тыльное/i,'tib'],[/скакалк|звёздочка|канаты|саней|медвежья|высоким подъёмом колен|^берпи$/i,'cardio'],[/прыж|с прыжком/i,'jump'],
+[/носки/i,'calf'],[/шраги/i,'shrug'],[/к подбородку/i,'upright'],[/наружная ротация/i,'cuff'],[/y-t-w|каната к лицу|обратная разводка|разводка в наклоне/i,'rear'],
+[/махи гирей/i,'swing'],[/махи|подъём гантелей перед/i,'raise'],
+[/стойк|хождение по стене|заход в стойку/i,'handstand'],
+[/пике/i,'pushup'],[/жим.*(стоя|сидя|арнольд|для плеч|из-за головы в машине|с ротацией из положения)|жим арнольда|швунг/i,'ohp'],
+[/французский|из-за головы|разгибания лёжа|разгибания (на блоке|рук)|отведение руки назад/i,'triext'],
+[/запястий/i,'wrist'],[/сгибания (рук|на|зоттмана)|концентрированные|молотки|обратные сгибания/i,'curl'],
+[/пуловер/i,'pullover'],[/брусьях|от скамьи$|обратные отжимания/i,'dip'],
+[/подтягивания|верхнего блока|вертикальная тяга|выход силой/i,'pull'],
+[/берпи с тягой/i,'row'],[/тяга (штанги (в наклоне|обратным|пендли)|гантел|т-грифа|блока к поясу|в петлях|под столом)|горизонтальная тяга/i,'row'],
+[/становая/i,'deadlift'],[/обратная (гипер|экстензия)/i,'kick'],[/гиперэкстензия|разгибания спины|супермен/i,'hyper'],
+[/румынская|доброе утро|гуд-морнинг|джефферсона|протяжк|сплит-наклон/i,'hinge'],
+[/сгибани.* ног/i,'legcurl'],
+[/отжимания/i,'pushup'],[/бабочка|разводка гантелей|сведение рук/i,'fly'],[/жим/i,null],
+[/приведен/i,'add'],[/отведение ноги в сторону|разведение ног|на боку|ракушк|гидрант|боковые шаги/i,'abd'],
+[/мост|лягушка лёжа|таза на одной/i,'bridge'],[/ослиные|отведение ноги/i,'kick'],
+[/зашагивания/i,'stepup'],[/выпад|болгарск/i,'lunge'],
+[/разгибани.* (ног|ноги|колена)/i,'legext'],
+[/присед|сисси|обратные нордические/i,'squat'],[/нордические/i,'legcurl'],
+[/паллоф|бёрд-дог|мёртвый жук/i,'stab'],[/дровосек|ротация корпуса|русские|медбола в пол/i,'rotate'],
+[/планк|ролик|гусениц|скалолаз|лодочка/i,'plank'],
+[/подъём (ног|коленей)|уголок|ножницы|v-подъ|обратные скручивания|велосипед/i,'legraise'],
+[/скручивани|пресс/i,'crunch']
+];
+const HOWFB={chest:'bench',lats:'row',lowback:'hinge',shoulders:'ohp',biceps:'curl',triceps:'triext',forearms:'wrist',quads:'squat',hams:'hinge',glutes:'bridge',calves:'calf',abs:'crunch'};
+function howKey(e){if(/жим ногами/i.test(e.name))return/носки/i.test(e.name)?'calf':'legpress';if(!e.custom)for(const[r,k]of HOWR)if(r.test(e.name)){if(k)return k;if(/жим/i.test(e.name))return'bench';}return HOWFB[e.sub];}
+function howBlock(e){const f=HOWF[howKey(e)];if(!f)return'';const li=a=>a.map(x=>`<li>${x}</li>`).join('');
+  return`<div class="sec">Подробная инструкция</div><div class="card howx"><h4>Подготовка</h4><ul>${li(f.s)}</ul><h4>По шагам</h4><ol>${li(f.m)}</ol><h4>Дыхание</h4><p>${f.b}</p><h4>Что вы должны чувствовать</h4><p>${f.f}</p><h4>Частые ошибки</h4><ul class="bad">${li(f.e)}</ul></div><div class="hint">Шаги общие для этого типа движения, особенности именно этого упражнения — в описании выше. Если есть резкая боль, остановитесь.</div>`;}
 function handleLaunch(){try{const q=new URLSearchParams(location.search);if(![...q.keys()].length)return;
   const clean=()=>{try{history.replaceState(null,'',location.pathname);}catch(e){}};
   if(!S.onboarded){clean();return;}
