@@ -365,7 +365,9 @@ input[type=text],input[type=number],input[type=date],select,textarea{border:1px 
 .howx p{margin:0;font-size:15px;line-height:1.4}
 .howx ul.bad{list-style:none;padding:0}
 .howx ul.bad li{position:relative;padding-left:20px}
-.howx ul.bad li:before{content:'×';position:absolute;left:2px;color:var(--danger);font-weight:600}</style>
+.howx ul.bad li:before{content:'×';position:absolute;left:2px;color:var(--danger);font-weight:600}.chk.on{width:34px;height:34px;font-size:16px;justify-self:center}
+.rack.addon{align-items:center;gap:6px}
+.rack.addon .muted{margin-right:2px}</style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1032,7 +1034,7 @@ SH.wk=s=>{const w=findW(s.id);if(!w)return{t:'Тренировка',b:'<div clas
   const restPill=UI.rest&&act?`<button class="restpill" data-a="restStop">Отдых <span id="restT">${fmtT(Math.max(0,UI.rest.end-Date.now()))}</span> · пропустить</button>`:'';
   if(cardMode){const ovm=ovOn(w);const x=ovm?null:curEx(w);b+=(ovm?'':timerCard+rirRow(w))+wkCard(w,D)+(ovm?'':loadRow(w,x)+restPill);
     if(ovm){b+=`<div class="bottom"><button class="iconbtn" style="min-width:52px;min-height:50px;font-size:22px" data-a="pickEx" data-id="${w.id}" aria-label="Добавить упражнение">+</button><button class="btn primary" data-a="ovNext" data-id="${w.id}">${w.exercises.some(q=>q.sets.some(s=>s.done))?'Продолжить тренировку':'Далее'}</button></div>`;return{t:fmtD(w.date),r,b};}
-    b+=`<div class="bottom"><button class="iconbtn" style="min-width:52px;min-height:50px;font-size:22px" data-a="pickEx" data-id="${w.id}" aria-label="Добавить упражнение">+</button>${x?`<button class="btn tonal" data-a="exSkip" data-id="${w.id}" data-x="${x.uid}">Пропустить</button><button class="btn primary" data-a="doneSet" data-id="${w.id}">Подход выполнен</button>`:`<button class="btn primary" data-a="finish" data-id="${w.id}">Завершить</button>`}</div>`;
+    b+=`<div class="bottom"><button class="iconbtn" style="min-width:52px;min-height:50px;font-size:22px" data-a="pickEx" data-id="${w.id}" aria-label="Добавить упражнение">+</button>${x?`<button class="btn tonal" data-a="exSkip" data-id="${w.id}" data-x="${x.uid}">Пропустить</button>${setBtn(w,x)}`:`<button class="btn primary" data-a="finish" data-id="${w.id}">Завершить</button>`}</div>`;
     return{t:fmtD(w.date),r,b};}
   if(tp&&w.planId)b+=`<div class="card"><label class="field"><span>Название (необязательно)</span><input type="text" value="${esc(w.tplName)}" placeholder="Например, Дома" data-c="wkMeta" data-id="${w.id}" data-f="tplName"></label><label class="field"><span>Дата</span><input type="date" value="${w.date}" data-c="wkDate" data-id="${w.id}"></label></div>`;
   else if(tp||act){const tk=Object.keys(TYPES).filter(k=>k!=='activity');
@@ -1069,7 +1071,7 @@ function exCard(ex,w,D,opt){opt=opt||{};const e=exById(ex.exId,D);if(!e)return''
   h+=`<div class="setsh"><span>№</span>${e.timed?'<span style="grid-column:span 2">время, сек</span>':`<span>${loadT(e)==='band'?'резинка':loadT(e)==='none'?'':e.bw?'доп. вес, '+unitL():'вес, '+unitL()}</span><span>повторы</span>`}<span></span><span></span></div>`;
   {const pend=ex.sets.filter(s=>!s.done&&!s.warm);if(edit&&!e.timed&&loadT(e)==='w'&&pend.length>=2){const b0=pend[0];const kk=`${w.id}|${ex.uid}`;
     h+=`<div class="srow bulk"><span class="sn" style="display:flex;align-items:center;justify-content:center;font-size:12px;cursor:default">Все</span><div class="stp"><button data-a="bulk" data-k="${kk}" data-f="w" data-d="-1" aria-label="меньше">−</button><input type="number" inputmode="decimal" step="any" value="${toD(b0.w||0)}" data-c="bulkv" data-k="${kk}" data-f="w" aria-label="вес для всех подходов"><button data-a="bulk" data-k="${kk}" data-f="w" data-d="1" aria-label="больше">+</button></div><div class="stp"><button data-a="bulk" data-k="${kk}" data-f="r" data-d="-1" aria-label="меньше">−</button><input type="number" inputmode="numeric" value="${b0.r||0}" data-c="bulkv" data-k="${kk}" data-f="r" aria-label="повторы для всех подходов"><button data-a="bulk" data-k="${kk}" data-f="r" data-d="1" aria-label="больше">+</button></div><span class="muted small" style="grid-column:span 2">всем подходам</span></div>`;}}  ex.sets.forEach((s,i)=>{const k=`${w.id}|${ex.uid}|${i}`;
-    const chk=w.tpl?'<span></span>':`<button class="chk ${s.done?'on':''}" data-a="check" data-k="${k}" aria-label="выполнено">✓</button>`;
+    const chk=(w.tpl||!s.done)?'<span></span>':`<button class="chk on" data-a="check" data-k="${k}" aria-label="выполнено, нажмите чтобы отменить">✓</button>`;
     const del=(act||w.tpl)?`<button class="del" data-a="delSet" data-k="${k}" aria-label="удалить подход">×</button>`:'<span></span>';
     if(e.timed){h+=`<div class="srow ${s.done?'done':''}"><button class="sn" data-a="warm" data-k="${k}" title="Разминка">${s.warm?'Р':i+1}</button><div class="stp" style="grid-column:span 2"><button data-a="step" data-k="${k}" data-f="t" data-d="-1" aria-label="меньше">−</button><input type="number" inputmode="numeric" value="${s.t||30}" data-c="setv" data-k="${k}" data-f="t" aria-label="секунды"><button data-a="step" data-k="${k}" data-f="t" data-d="1" aria-label="больше">+</button></div>${chk}${del}</div>`;return;}
     h+=`<div class="srow ${s.done?'done':''} ${s.warm?'warm':''}"><button class="sn" data-a="warm" data-k="${k}" title="Разминка">${s.warm?'Р':i+1}</button>
@@ -1560,7 +1562,7 @@ function diskBtn(p,k){const d=26+PLH(p)*.09;return`<button class="disk" data-a="
 function vizHTML(e,s,k,label){const t=vizType(e),tot=toD(s.w||0),b=wBase(e),add=Math.max(0,r2(tot-b)),u=unitL(),two=t==='db'||t==='kb';
   const f=two?(t==='db'?'одна гантель':'гиря'):(t==='stack'&&stackVals(e))?'по плашкам тренажёра':`${b?(t==='plates'?'старт':t==='stack'?'тренажёр':'гриф')+' '+fmtN(b)+' + ':''}${t==='stack'?'плашки':'блины'} ${fmtN(b&&tot<b?0:add)}`;
   let body='';
-  if(t==='stack'){const sv=stackVals(e);body=stackSVG(b,add,k,sv,tot)+stkLink(e,k);}
+  if(t==='stack'){const sv=stackVals(e);const cf=stackCfg(e);body=(cf?stackSVG2(k,tot,cf)+addonRow(k,tot,cf):stackSVG(b,add,k,sv,tot))+stkLink(e,k);}
   else if(two){let v=[];if(t==='db'){const sp=stepOf('db')||1;for(let x=sp;x<=Math.max(60,tot);){v.push(r2(x));x+=x<10?sp:x<30?Math.max(sp,2):5;}}else v=isLb()?[9,13,18,26,35,44,53,62,70,80,90,100]:[4,6,8,10,12,14,16,18,20,24,28,32,36,40,48];
     if(tot&&!v.includes(tot)){v.push(tot);v.sort((a,c)=>a-c);}
     body=(t==='db'?dbSVG(tot):kbSVG(tot))+`<div class="rack">${v.map(x=>`<button class="${x===tot?'on':''}" data-a="wchip" data-k="${k}" data-v="${x}">${fmtN(x)}</button>`).join('')}</div>`;}
@@ -2030,6 +2032,27 @@ const HOWFB={chest:'bench',lats:'row',lowback:'hinge',shoulders:'ohp',biceps:'cu
 function howKey(e){if(/жим ногами/i.test(e.name))return/носки/i.test(e.name)?'calf':'legpress';if(!e.custom)for(const[r,k]of HOWR)if(r.test(e.name)){if(k)return k;if(/жим/i.test(e.name))return'bench';}return HOWFB[e.sub];}
 function howBlock(e){const f=HOWF[howKey(e)];if(!f)return'';const li=a=>a.map(x=>`<li>${x}</li>`).join('');
   return`<div class="sec">Подробная инструкция</div><div class="card howx"><h4>Подготовка</h4><ul>${li(f.s)}</ul><h4>По шагам</h4><ol>${li(f.m)}</ol><h4>Дыхание</h4><p>${f.b}</p><h4>Что вы должны чувствовать</h4><p>${f.f}</p><h4>Частые ошибки</h4><ul class="bad">${li(f.e)}</ul></div><div class="hint">Шаги общие для этого типа движения, особенности именно этого упражнения — в описании выше. Если есть резкая боль, остановитесь.</div>`;}
+/* ---- v39: стек с довесками рисуется по настоящей конструкции тренажёра ---- */
+STK_PRESETS.forEach(p=>{if(p.n==='Technogym Selection')p.cfg={kg:{st:5,a:[2.5],col:'#d62828'},lb:{st:10,a:[5],col:'#d62828'}};if(p.n==='Life Fitness Signature')p.cfg={kg:{col:'#2563eb'},lb:{col:'#2563eb'}};if(p.n==='Matrix Versa')p.cfg={kg:{col:'#e4572e'},lb:{col:'#e4572e'}};});
+(function(){const sp=ACT.stkPreset;ACT.stkPreset=(p,el)=>{sp(p,el);const x=STK_PRESETS[+p.i],c=x&&x.cfg&&x.cfg[isLb()?'lb':'kg'];UI.stkCfg=c&&c.st?Object.assign({txt:$('#stkL').value.trim()},c):null;};
+ const g7=ACT.stkG7;ACT.stkG7=(p,el)=>{g7(p,el);const x=G7[p.c],lb=isLb();UI.stkCfg={st:lb?x[4]:x[2],a:lb?x[5]:x[3],col:'#e4572e',txt:$('#stkL').value.trim()};};})();
+ACT.stkSave=p=>{const txt=$('#stkL').value.trim(),v=parseStack(txt);if(!v.length)return toast('Введите числа с плашек или заполните список');const val={u:unitL(),v},c=UI.stkCfg,g=S.gyms.find(x=>x.id===p.g),old=g&&g.stacks&&g.stacks[p.c];
+  if(c&&c.txt===txt){if(c.st){val.st=c.st;val.a=c.a||[];}if(c.col)val.col=c.col;}else if(old&&old.st&&old.u===unitL()&&old.v.join(' ')===txt){val.st=old.st;val.a=old.a||[];if(old.col)val.col=old.col;}
+  UI.stkCfg=null;setGymStack(p,val);toast('Развесовка сохранена');};
+function stackCfg(e){if(vizType(e)!=='stack')return null;const c=stkCode(e),g=gymOf(curGymId()),z=c&&g&&g.stacks&&g.stacks[c];return z&&!z.off&&z.u===unitL()&&z.st?{st:z.st,a:z.a||[],col:z.col||'#ff6b35',v:z.v}:null;}
+function stackSVG2(k,tot,cf){const{st,a,v}=cf,N=Math.max(1,Math.floor((v[v.length-1]+1e-6)/st)),idx=Math.min(N,Math.floor((tot+1e-6)/st)),w=352/N,col=cf.col;let s=DEFS;
+  for(let i=1;i<=N;i++){const x=4+(i-1)*w,on=i<=idx,cx=r2(x+w/2);s+=`<g data-a="wpin" data-k="${k}" data-n="${i}" class="vzp">`+rc(x,0,w,66,0,'transparent')+rc(x+.8,3,w-1.6,46,3,on?col:'url(#vzD)')+(on?rc(x+.8,3,w-1.6,46,3,'url(#vzS)'):'')+`<text x="${cx}" y="26" transform="rotate(-90 ${cx} 26)" text-anchor="middle" dominant-baseline="central" font-size="${w>15?11:9}" font-weight="700" fill="#fff">${fmtN(r2(i*st))}</text></g>`;}
+  if(idx>0){const x=r2(4+(idx-.5)*w);s+=rc(x-1.5,49,3,8,1,'url(#vzM)')+`<circle cx="${x}" cy="59" r="6" fill="${col}" stroke="#fff" stroke-width="1.8"/>`;}
+  return`<svg class="vzsvg" viewBox="0 0 360 66" role="img" aria-label="стопка плашек">${s}</svg>`;}
+function addonRow(k,tot,cf){if(!cf.a.length)return'';const st=cf.st,idx=Math.floor((tot+1e-6)/st),ad=r2(tot-idx*st),opts=[0].concat(cf.a);
+  return`<div class="rack addon"><span class="muted small">Довесок</span>${opts.map(x=>`<button class="${Math.abs(ad-x)<.06?'on':''}" data-a="wadd" data-k="${k}" data-v="${x}">${x?'+'+fmtN(x):'нет'}</button>`).join('')}</div>`;}
+(function(){const wp=ACT.wpin;
+ ACT.wpin=p=>{const g=getSet(p.k),e=exById(g.ex.exId)||{},cf=stackCfg(e);if(!cf)return wp(p);const c=wCur(p);if(!c)return;const st=cf.st,N=Math.max(1,Math.floor((cf.v[cf.v.length-1]+1e-6)/st)),idx=Math.min(N,Math.floor((c.tot+1e-6)/st)),ad=r2(c.tot-idx*st),n=+p.n,ni=n===idx?n-1:n;wSet(p,r2(ni*st+(ni?ad:0)));};
+ ACT.wadd=p=>{const g=getSet(p.k),e=exById(g.ex.exId)||{},cf=stackCfg(e);if(!cf)return;const c=wCur(p);if(!c)return;const idx=Math.floor((c.tot+1e-6)/cf.st);wSet(p,r2(Math.max(idx,0)*cf.st+(+p.v)));};})();
+/* ---- v39: одна кнопка «Начать / Закончить подход» ---- */
+function setBtn(w,x){const e=x&&exById(x.exId);if(!e||e.timed)return`<button class="btn primary" data-a="doneSet" data-id="${w.id}">Подход выполнен</button>`;
+  return UI.loadT0?`<button class="btn primary" data-a="doneSet" data-id="${w.id}">Закончить подход</button>`:`<button class="btn primary" data-a="loadStart">Начать подход</button>`;}
+loadRow=function(w,x){if(!x)return'';const e=exById(x.exId);if(!e||e.timed||!UI.loadT0)return'';return`<div class="loadrow on"><span>Под нагрузкой</span><b id="loadT">${fmtT(Date.now()-UI.loadT0)}</b></div>`;};
 function handleLaunch(){try{const q=new URLSearchParams(location.search);if(![...q.keys()].length)return;
   const clean=()=>{try{history.replaceState(null,'',location.pathname);}catch(e){}};
   if(!S.onboarded){clean();return;}
